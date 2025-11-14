@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import axios from "axios";
 import { useNavigate, Link } from "react-router-dom";
+import Swal from "sweetalert2";
 import "./Login.css";
 
 export default function Login() {
@@ -11,25 +12,51 @@ export default function Login() {
 
   const navigate = useNavigate();
 
-  // ✅ Gestion générique des champs
+  // Gestion générique des champs
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  // ✅ Soumission du formulaire
+  // Soumission du formulaire
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     try {
       const res = await axios.post("http://localhost:5000/api/auth/login", formData);
-      alert(res.data.message);
+
+      // 🔥 SweetAlert Success – Pas de localhost
+      Swal.fire({
+        title: "Connexion réussie",
+        html: "<b>Bienvenue 👋</b>",
+        icon: "success",
+        timer: 1800,
+        showConfirmButton: false,
+        background: "#fff",
+        iconColor: "#28a745",
+        toast: true,
+        position: "top-end",
+      });
 
       localStorage.setItem("token", res.data.token);
       localStorage.setItem("user", JSON.stringify(res.data.user));
 
       navigate("/profile");
+
     } catch {
-      alert("Email ou mot de passe incorrect !");
+      // ❌ SweetAlert Error
+      Swal.fire({
+        title: "Erreur",
+        html: `
+          <div style='font-size:16px;'>
+            Email ou mot de passe incorrect ❌
+          </div>
+        `,
+        icon: "error",
+        confirmButtonText: "OK",
+        confirmButtonColor: "#d33",
+        background: "#fff"
+      });
     }
   };
 

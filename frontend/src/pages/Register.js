@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import Swal from "sweetalert2";
 import "./Register.css";
 
 function Register({ userId }) {
@@ -25,7 +26,7 @@ function Register({ userId }) {
           nom: user.nom || "",
           prenom: user.prenom || "",
           email: user.email || "",
-          mot_de_passe: "", // Mot de passe vide en modification
+          mot_de_passe: "",
           adresse: user.adresse || "",
           telephone: user.telephone || ""
         });
@@ -43,27 +44,56 @@ function Register({ userId }) {
 
     try {
       if (userId) {
-        // MODIFICATION
+        // ----- MODIFICATION -----
         const token = localStorage.getItem("token");
-        const res = await axios.put(
+
+        await axios.put(
           `http://localhost:5000/api/auth/users/${userId}`,
           form,
           { headers: { Authorization: `Bearer ${token}` } }
         );
-        alert(res.data.message);
-        
-        // Mettre à jour le localStorage
+
+        Swal.fire({
+          title: "Profil mis à jour",
+          html: "<b>Modification enregistrée ✔</b>",
+          icon: "success",
+          timer: 1800,
+          showConfirmButton: false,
+          toast: true,
+          position: "top-end",
+        });
+
         const updatedUser = { ...JSON.parse(localStorage.getItem("user")), ...form };
         localStorage.setItem("user", JSON.stringify(updatedUser));
-        
+
       } else {
-        // INSCRIPTION
-        const res = await axios.post("http://localhost:5000/api/auth/register", form);
-        alert(res.data.message);
+        // ----- INSCRIPTION -----
+        await axios.post("http://localhost:5000/api/auth/register", form);
+
+        Swal.fire({
+          title: "Inscription réussie",
+          html: "<b>Bienvenue parmi nous 🎉</b>",
+          icon: "success",
+          timer: 1800,
+          showConfirmButton: false,
+          toast: true,
+          position: "top-end",
+        });
+
         navigate("/login");
       }
+
     } catch (err) {
-      alert(err.response?.data?.message || "Erreur");
+      Swal.fire({
+        title: "Erreur",
+        html: "<b>" + (err.response?.data?.message || "Une erreur est survenue") + "</b>",
+        icon: "error",
+        timer: 2000,
+        showConfirmButton: false,
+        toast: true,
+        position: "top-end",
+      });
+
     } finally {
       setLoading(false);
     }
@@ -77,8 +107,7 @@ function Register({ userId }) {
           <p>
             {userId 
               ? "Modifiez vos informations personnelles" 
-              : "Rejoignez PizzaPetes et découvrez nos délicieuses pizzas"
-            }
+              : "Rejoignez PizzaPetes et découvrez nos délicieuses pizzas"}
           </p>
         </div>
 
@@ -161,7 +190,7 @@ function Register({ userId }) {
         {!userId && (
           <div className="login-footer">
             <p>
-              Déjà un compte ? 
+              Déjà un compte ?  
               <a href="/login" className="login-link">Se connecter</a>
             </p>
           </div>
