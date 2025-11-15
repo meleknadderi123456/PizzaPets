@@ -17,13 +17,13 @@ function Profile() {
       return;
     }
 
-    // Charger les données locales si disponibles
+    // Charger local storage au cas où
     const userData = localStorage.getItem("user");
     if (userData) {
       setUser(JSON.parse(userData));
     }
 
-    // 🎯 Récupérer les vraies données du backend
+    // Charger profil depuis la base MongoDB
     fetch("http://localhost:5000/user/profile", {
       method: "GET",
       headers: {
@@ -33,7 +33,8 @@ function Profile() {
     })
       .then(res => res.json())
       .then(data => {
-        console.log("Données reçues :", data); // DEBUG
+        console.log("Profil depuis API :", data);
+
         if (data) {
           setUser(data);
           localStorage.setItem("user", JSON.stringify(data));
@@ -52,12 +53,13 @@ function Profile() {
     navigate("/");
   };
 
+  // Correspondance champs <-> base MongoDB Users
   const fields = [
-    { label: "Nom", key: "lastname" },
-    { label: "Prénom", key: "firstname" },
+    { label: "Nom", key: "nom" },
+    { label: "Prénom", key: "prenom" },
     { label: "Email", key: "email" },
-    { label: "Adresse", key: "address" },
-    { label: "Téléphone", key: "phone" },
+    { label: "Adresse", key: "adresse" },
+    { label: "Téléphone", key: "telephone" },
   ];
 
   return (
@@ -72,7 +74,7 @@ function Profile() {
         {editing ? (
           <div>
             <Register userId={user._id} />
-            <button 
+            <button
               onClick={() => setEditing(false)}
               className="login-button"
               style={{ 
@@ -83,23 +85,22 @@ function Profile() {
               Annuler la modification
             </button>
           </div>
-
         ) : (
           <div className="profile-content">
 
             <div className="profile-info">
-              {fields.map((item, i) => (
-                <div className="info-item" key={i}>
-                  <label className="info-label">{item.label} :</label>
-                  <span className="info-value">
-                    {user[item.key] || "Non renseigné"}
-                  </span>
-                </div>
-              ))}
+              {fields.map((item, i) =>
+                user[item.key] ? (
+                  <div className="info-item" key={i}>
+                    <label className="info-label">{item.label} :</label>
+                    <span className="info-value">{user[item.key]}</span>
+                  </div>
+                ) : null
+              )}
             </div>
 
             <div className="profile-actions">
-              <button 
+              <button
                 onClick={() => setEditing(true)}
                 className="login-button"
                 style={{ marginBottom: "2rem" }}
@@ -107,13 +108,12 @@ function Profile() {
                 ✏ Modifier le profil
               </button>
 
-              <button 
+              <button
                 onClick={handleLogout}
                 className="login-button"
               >
                 🔓 Se déconnecter
               </button>
-
             </div>
 
           </div>
@@ -123,4 +123,4 @@ function Profile() {
   );
 }
 
-export default Profile;
+export default Profile;
