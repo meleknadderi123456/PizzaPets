@@ -19,138 +19,125 @@ function Profile() {
     }
   }, [navigate]);
 
-  // ---------------------------------------------
-  // 🗑 SUPPRESSION AVEC ALERT STYLE LOGIN.JS
-  // ---------------------------------------------
   const handleDelete = async () => {
-    const confirmDelete = await Swal.fire({
-      title: "Êtes-vous sûr ?",
-      text: "Votre compte sera supprimé définitivement.",
+    const confirmResult = await Swal.fire({
       icon: "warning",
+      title: "Supprimer votre compte ?",
+      text: "Cette action est irréversible. Voulez-vous continuer ?",
       showCancelButton: true,
       confirmButtonText: "Oui, supprimer",
       cancelButtonText: "Annuler",
+      confirmButtonColor: "#d33",
+      cancelButtonColor: "#3085d6"
     });
 
-    if (!confirmDelete.isConfirmed) return;
+    if (!confirmResult.isConfirmed) return;
 
     try {
       const token = localStorage.getItem("token");
 
       await axios.delete(
         `http://localhost:5000/api/auth/users/${user._id}`,
-        {
-          headers: { Authorization: `Bearer ${token}` }
-        }
+        { headers: { Authorization: `Bearer ${token}` } }
       );
 
-      // 🔥 ALERT STYLE LOGIN.JS
-      Swal.fire({
-        title: "Compte supprimé",
-        html: "<b>Votre compte a été supprimé avec succès ❌</b>",
+      await Swal.fire({
         icon: "success",
-        timer: 1800,
-        toast: true,
-        position: "top-end",
-        showConfirmButton: false,
-        background: "#fff",
+        title: "Compte supprimé",
+        text: "Votre compte a bien été supprimé ❌",
       });
 
       localStorage.clear();
       navigate("/");
 
     } catch (err) {
-
-      // ❌ ALERT D’ERREUR STYLE LOGIN — SANS localhost
+      console.error("Erreur suppression :", err.response?.data || err.message);
       Swal.fire({
-        title: "Erreur",
-        html: "<b>Impossible de supprimer votre compte pour le moment.</b>",
         icon: "error",
-        timer: 1800,
-        toast: true,
-        position: "top-end",
-        showConfirmButton: false,
+        title: "Erreur",
+        text: err.response?.data?.message || "Erreur lors de la suppression",
       });
     }
   };
 
-  // ---------------------------------------------
-  // ✔ MESSAGE APRÈS MODIFICATION DU PROFIL
-  // ---------------------------------------------
-  const handleProfileUpdated = () => {
-    Swal.fire({
-      title: "Modifié",
-      html: "<b>Profil mis à jour avec succès 👍</b>",
-      icon: "success",
-      timer: 1800,
-      toast: true,
-      position: "top-end",
-      showConfirmButton: false,
-    });
-
-    setEditing(false);
-    const updatedUser = JSON.parse(localStorage.getItem("user"));
-    if (updatedUser) setUser(updatedUser);
-  };
+  const fields = [
+    { label: "Nom", key: "lastname" },
+    { label: "Prénom", key: "firstname" },
+    { label: "Email", key: "email" },
+    { label: "Adresse", key: "address" },
+    { label: "Téléphone", key: "phone" },
+  ];
 
   return (
     <section className="login-section">
       <div className="login-container">
         <div className="login-header">
           <h2>Mon Profil</h2>
-          <p>Gérez vos informations personnelles et vos préférences</p>
+          <p>Gérez vos informations personnelles</p>
         </div>
 
         {editing ? (
           <div>
-            <Register userId={user._id} onProfileUpdated={handleProfileUpdated} />
-
-            <button
+            <Register userId={user._id} />
+            <button 
               onClick={() => setEditing(false)}
               className="login-button"
-              style={{
+              style={{ 
                 background: "linear-gradient(135deg, #6c757d, #5a6268)",
                 marginTop: "1rem"
               }}
             >
-              Annuler
+              Annuler la modification
             </button>
           </div>
         ) : (
           <div className="profile-content">
+
+            {/* Infos du profil */}
             <div className="profile-info">
-              {["Nom","Prénom","Email","Adresse","Téléphone"].map((label, i) => (
+              {fields.map((item, i) => (
                 <div className="info-item" key={i}>
-                  <span className="info-label">{label} :</span>
+                  <label className="info-label">{item.label} :</label>
                   <span className="info-value">
-                    {user[label.toLowerCase()] || "Non renseigné"}
+                    {user[item.key] || "Non renseigné"}
                   </span>
                 </div>
               ))}
             </div>
 
+            {/* Boutons */}
             <div className="profile-actions">
-
-              <button
+              <button 
                 onClick={() => setEditing(true)}
                 className="login-button"
-                style={{ marginBottom: "1rem" }}
+                style={{ marginBottom: "2rem" }}
               >
                 ✏ Modifier le profil
               </button>
 
-              {/* 🔥 BOUTON SUPPRESSION DU COMPTE */}
-              <button
-                onClick={handleDelete}
-                className="login-button"
-                style={{
-                  background: "linear-gradient(135deg, #dc3545, #b52a37)"
-                }}
-              >
-                🗑 Supprimer le compte
-              </button>
-
+              {/* Zone Danger */}
+              <div className="danger-zone">
+                <h3 style={{ 
+                  color: "#dc3545", 
+                  marginBottom: "1rem",
+                  borderBottom: "1px solid #dc3545",
+                  paddingBottom: "0.5rem"
+                }}>
+                  Zone de danger
+                </h3>
+                <button 
+                  onClick={handleDelete}
+                  className="login-button"
+                  style={{ 
+                    background: "linear-gradient(135deg, #dc3545, #c82333)",
+                    boxShadow: "0 4px 15px rgba(220, 53, 69, 0.3)"
+                  }}
+                >
+                  🗑 Supprimer mon compte
+                </button>
+              </div>
             </div>
+
           </div>
         )}
       </div>

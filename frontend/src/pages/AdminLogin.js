@@ -1,11 +1,11 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import './Register.css'; // Import du CSS externe
+import Swal from "sweetalert2";     // ⬅️ Import SweetAlert2
+import './Register.css';
 
 export default function AdminLogin() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
   const navigate = useNavigate();
 
   const handleLogin = async (e) => {
@@ -22,12 +22,30 @@ export default function AdminLogin() {
 
       if (response.ok && data.success) {
         localStorage.setItem("token", data.token);
-        navigate("/Admin-dashbord");
+
+        Swal.fire({
+          icon: "success",
+          title: "Connexion réussie 🎉",
+          text: "Bienvenue sur le tableau de bord administrateur",
+          timer: 1800,
+          showConfirmButton: false,
+        }).then(() => {
+          navigate("/Admin-dashbord");
+        });
+
       } else {
-        setError(data.message || "Email ou mot de passe incorrect");
+        Swal.fire({
+          icon: "error",
+          title: "Erreur",
+          text: data.message || "Email ou mot de passe incorrect",
+        });
       }
     } catch (err) {
-      setError("Erreur de connexion au serveur");
+      Swal.fire({
+        icon: "error",
+        title: "Erreur serveur",
+        text: "Impossible de contacter le serveur",
+      });
     }
   };
 
@@ -64,14 +82,12 @@ export default function AdminLogin() {
             />
           </div>
 
-          {error && <p style={{ color: "var(--primary-color)", fontWeight: 600 }}>{error}</p>}
-
-          <button type="submit" className="login-button">Se connecter</button>
+          <button type="submit" className="login-button">
+            Se connecter
+          </button>
         </form>
 
-        
       </div>
     </div>
   );
 }
-

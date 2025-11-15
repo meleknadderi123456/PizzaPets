@@ -9,14 +9,15 @@ function Register({ userId }) {
     nom: "",
     prenom: "",
     email: "",
-    mot_de_passe: "",
     adresse: "",
     telephone: ""
   });
+
+  const [oldPassword, setOldPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  // Charger les données si modification
   useEffect(() => {
     if (userId) {
       const userData = localStorage.getItem("user");
@@ -26,7 +27,6 @@ function Register({ userId }) {
           nom: user.nom || "",
           prenom: user.prenom || "",
           email: user.email || "",
-          mot_de_passe: "",
           adresse: user.adresse || "",
           telephone: user.telephone || ""
         });
@@ -44,56 +44,44 @@ function Register({ userId }) {
 
     try {
       if (userId) {
-        // ----- MODIFICATION -----
         const token = localStorage.getItem("token");
 
-        await axios.put(
+        const res = await axios.put(
           `http://localhost:5000/api/auth/users/${userId}`,
-          form,
+          { ...form, oldPassword, newPassword },
           { headers: { Authorization: `Bearer ${token}` } }
         );
 
         Swal.fire({
-          title: "Profil mis à jour",
-          html: "<b>Modification enregistrée ✔</b>",
           icon: "success",
-          timer: 1800,
-          showConfirmButton: false,
-          toast: true,
-          position: "top-end",
+          title: "Profil mis à jour ✨",
+          text: res.data.message
         });
 
-        const updatedUser = { ...JSON.parse(localStorage.getItem("user")), ...form };
+        const updatedUser = {
+          ...JSON.parse(localStorage.getItem("user")),
+          ...form
+        };
         localStorage.setItem("user", JSON.stringify(updatedUser));
 
       } else {
-        // ----- INSCRIPTION -----
-        await axios.post("http://localhost:5000/api/auth/register", form);
+        const res = await axios.post(
+          "http://localhost:5000/api/auth/register",
+          { ...form, mot_de_passe: newPassword }
+        );
 
         Swal.fire({
-          title: "Inscription réussie",
-          html: "<b>Bienvenue parmi nous 🎉</b>",
           icon: "success",
-          timer: 1800,
-          showConfirmButton: false,
-          toast: true,
-          position: "top-end",
-        });
-
-        navigate("/login");
+          title: "Compte créé 🎉",
+          text: res.data.message,
+        }).then(() => navigate("/login"));
       }
-
     } catch (err) {
       Swal.fire({
-        title: "Erreur",
-        html: "<b>" + (err.response?.data?.message || "Une erreur est survenue") + "</b>",
         icon: "error",
-        timer: 2000,
-        showConfirmButton: false,
-        toast: true,
-        position: "top-end",
+        title: "Erreur",
+        text: err.response?.data?.message || "Une erreur est survenue",
       });
-
     } finally {
       setLoading(false);
     }
@@ -105,104 +93,96 @@ function Register({ userId }) {
         <div className="login-header">
           <h2>{userId ? "Modifier mon profil" : "Inscription"}</h2>
           <p>
-            {userId 
-              ? "Modifiez vos informations personnelles" 
-              : "Rejoignez PizzaPetes et découvrez nos délicieuses pizzas"}
+            {userId
+              ? "Modifiez vos informations personnelles"
+              : "Créez votre compte pour continuer"}
           </p>
         </div>
 
         <form className="login-form" onSubmit={handleSubmit}>
-          <div className="form-group">
-            <input
-              className="form-input"
-              name="nom"
-              placeholder="Nom *"
-              value={form.nom}
-              onChange={handleChange}
-              required
-            />
-          </div>
 
-          <div className="form-group">
-            <input
-              className="form-input"
-              name="prenom"
-              placeholder="Prénom *"
-              value={form.prenom}
-              onChange={handleChange}
-              required
-            />
-          </div>
+          <label>Nom *</label>
+          <input
+            className="form-input"
+            name="nom"
+            value={form.nom}
+            onChange={handleChange}
+            required
+          />
 
-          <div className="form-group">
-            <input
-              className="form-input"
-              name="email"
-              type="email"
-              placeholder="Email *"
-              value={form.email}
-              onChange={handleChange}
-              required
-            />
-          </div>
+          <label>Prénom *</label>
+          <input
+            className="form-input"
+            name="prenom"
+            value={form.prenom}
+            onChange={handleChange}
+            required
+          />
 
-          <div className="form-group">
-            <input
-              className="form-input"
-              type="password"
-              name="mot_de_passe"
-              placeholder={userId ? "Nouveau mot de passe (laisser vide pour ne pas changer)" : "Mot de passe *"}
-              value={form.mot_de_passe}
-              onChange={handleChange}
-              required={!userId}
-            />
-          </div>
+          <label>Email *</label>
+          <input
+            className="form-input"
+            name="email"
+            type="email"
+            value={form.email}
+            onChange={handleChange}
+            required
+          />
 
-          <div className="form-group">
-            <input
-              className="form-input"
-              name="adresse"
-              placeholder="Adresse"
-              value={form.adresse}
-              onChange={handleChange}
-            />
-          </div>
+          {userId && (
+            <>
+              <label>Ancien mot de passe</label>
+              <input
+                className="form-input"
+                type="password"
+                value={oldPassword}
+                onChange={(e) => setOldPassword(e.target.value)}
+                required={userId}
+              />
+            </>
+          )}
 
-          <div className="form-group">
-            <input
-              className="form-input"
-              name="telephone"
-              placeholder="Téléphone"
-              value={form.telephone}
-              onChange={handleChange}
-            />
-          </div>
+          <label>{userId ? "Nouveau mot de passe" : "Mot de passe *"}</label>
+          <input
+            className="form-input"
+            type="password"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            required={!userId}
+          />
 
-          <button 
-            type="submit" 
-            className="login-button"
-            disabled={loading}
-          >
-            {loading ? "Traitement..." : (userId ? "Enregistrer les modifications" : "Créer mon compte")}
+          <label>Adresse</label>
+          <input
+            className="form-input"
+            name="adresse"
+            value={form.adresse}
+            onChange={handleChange}
+          />
+
+          <label>Téléphone</label>
+          <input
+            className="form-input"
+            name="telephone"
+            value={form.telephone}
+            onChange={handleChange}
+          />
+
+          <button type="submit" className="login-button" disabled={loading}>
+            {loading
+              ? "Traitement..."
+              : userId
+                ? "Enregistrer les modifications"
+                : "Créer mon compte"}
           </button>
         </form>
 
-        {!userId && (
-          <div className="login-footer">
-            <p>
-              Déjà un compte ?  
-              <a href="/login" className="login-link">Se connecter</a>
-            </p>
-          </div>
-        )}
-
-        {userId && (
-          <div className="login-footer">
-            <p>
-              <a href="/profile" className="login-link">Retour au profil</a>
-            </p>
-          </div>
-        )}
+        <div className="login-footer">
+          {userId ? (
+            <p><a href="/profile" className="login-link">Retour au profil</a></p>
+          ) : (
+            <p>Déjà un compte ? <a href="/login" className="login-link">Se connecter</a></p>
+          )}
+        </div>
       </div>
     </section>
   );
