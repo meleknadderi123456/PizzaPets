@@ -30,7 +30,6 @@ router.post("/register", async (req, res) => {
 
     await user.save();
     res.json({ message: "Inscription réussie ✅" });
-
   } catch (err) {
     res.status(500).json({ message: "Erreur d'inscription", error: err.message });
   }
@@ -49,39 +48,64 @@ router.post("/login", async (req, res) => {
     const valid = await bcrypt.compare(mot_de_passe, user.mot_de_passe);
     if (!valid) return res.status(400).json({ message: "Mot de passe incorrect" });
 
-    // 🌟 TOKEN SÉCURISÉ AVEC .ENV
     const token = jwt.sign(
       { id: user._id },
-      process.env.JWT_SECRET,   // ✔ sécurisé
+      process.env.JWT_SECRET,
       { expiresIn: "24h" }
     );
 
     res.json({ message: "Connexion réussie ✅", token, user });
-
   } catch (err) {
     res.status(500).json({ message: "Erreur de connexion", error: err.message });
   }
 });
 
 /* ==========================
-       MODIFIER PROFIL
+     PROFIL UTILISATEUR
 ========================== */
-router.put("/users/:id", async (req, res) => {
+router.get("/me", authMiddleware, async (req, res) => {
   try {
-    const updateData = { ...req.body };
+    const user = await User.findById(req.user.id).select("-mot_de_passe");
+    if (!user) return res.status(404).json({ message: "Utilisateur introuvable" });
 
-    if (updateData.mot_de_passe && updateData.mot_de_passe.trim() !== "") {
-      updateData.mot_de_passe = await bcrypt.hash(updateData.mot_de_passe, 10);
-    } else {
-      delete updateData.mot_de_passe;
+    res.json(user);
+  } catch (err) {
+    res.status(500).json({ message: "Erreur serveur", error: err.message });
+  }
+});
+
+/* ==========================
+    UPDATE PROFIL SÉCURISÉ
+========================== */
+router.put("/update-profile", authMiddleware, async (req, res) => {
+  try {
+    const { nom, prenom, email, adresse, telephone, oldPassword, newPassword } =
+      req.body;
+
+    const user = await User.findById(req.user.id);
+    if (!user) return res.status(404).json({ message: "Utilisateur introuvable" });
+
+    // 🔐 Vérification mot de passe si changement
+    if (newPassword) {
+      if (!oldPassword)
+        return res.status(400).json({ message: "Ancien mot de passe requis" });
+
+      const isMatch = await bcrypt.compare(oldPassword, user.mot_de_passe);
+      if (!isMatch)
+        return res.status(401).json({ message: "Ancien mot de passe incorrect" });
+
+      user.mot_de_passe = await bcrypt.hash(newPassword, 10);
     }
 
-    const user = await User.findByIdAndUpdate(req.params.id, updateData, { new: true });
+    if (nom) user.nom = nom;
+    if (prenom) user.prenom = prenom;
+    if (email) user.email = email;
+    if (adresse) user.adresse = adresse;
+    if (telephone) user.telephone = telephone;
 
-    if (!user) return res.status(404).json({ message: "Utilisateur non trouvé" });
+    await user.save();
 
-    res.json({ message: "Profil mis à jour ✅", user });
-
+    res.json({ message: "Profil mis à jour avec succès" });
   } catch (err) {
     res.status(500).json({ message: "Erreur mise à jour", error: err.message });
   }
@@ -89,35 +113,28 @@ router.put("/users/:id", async (req, res) => {
 
 /* ==========================
      MODIFIER MOT DE PASSE
-     ROUTE PROTÉGÉE
 ========================== */
 router.put("/change-password", authMiddleware, changePassword);
 
 /* ==========================
-     SUPPRESSION PROFIL
+       SUPPRESSION
 ========================== */
-router.delete("/users/:id", async (req, res) => {
+router.delete("/delete-account", authMiddleware, async (req, res) => {
   try {
-    const user = await User.findByIdAndDelete(req.params.id);
-
-    if (!user)
-      return res.status(404).json({ message: "Utilisateur non trouvé" });
-
+    await User.findByIdAndDelete(req.user.id);
     res.json({ message: "Compte supprimé ❌" });
-
   } catch (err) {
     res.status(500).json({ message: "Erreur suppression", error: err.message });
   }
 });
 
 /* ==========================
-       LISTE UTILISATEURS
+    LISTE UTILISATEURS
 ========================== */
 router.get("/all-users", async (req, res) => {
   try {
     const users = await User.find().select("-mot_de_passe");
     res.json(users);
-
   } catch (err) {
     res.status(500).json({ message: "Erreur serveur", error: err.message });
   }

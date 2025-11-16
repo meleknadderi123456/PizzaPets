@@ -45,12 +45,19 @@ function Register({ userId }) {
     try {
       if (userId) {
         const token = localStorage.getItem("token");
-
         const res = await axios.put(
-          `http://localhost:5000/api/auth/users/${userId}`,
-          { ...form, oldPassword, newPassword },
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
+  "http://localhost:5000/api/auth/update-profile",
+  { ...form, oldPassword, newPassword },
+  {
+    headers: { 
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`
+    }
+  }
+);
+
+
+       
 
         Swal.fire({
           icon: "success",

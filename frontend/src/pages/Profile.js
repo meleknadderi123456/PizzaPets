@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import Register from "./Register";
 import Swal from "sweetalert2";
@@ -11,66 +10,62 @@ function Profile() {
   const navigate = useNavigate();
 
   useEffect(() => {
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      navigate("/");
+      return;
+    }
+
+    // Charger local storage au cas où
     const userData = localStorage.getItem("user");
     if (userData) {
       setUser(JSON.parse(userData));
-    } else {
-      navigate("/");
     }
+
+    // Charger profil depuis la base MongoDB
+    fetch("http://localhost:5000/user/profile", {
+      method: "GET",
+      headers: {
+        "Authorization": "Bearer " + token,
+        "Content-Type": "application/json"
+      }
+    })
+      .then(res => res.json())
+      .then(data => {
+        console.log("Profil depuis API :", data);
+
+        if (data) {
+          setUser(data);
+          localStorage.setItem("user", JSON.stringify(data));
+        }
+      })
+      .catch(err => console.error("Erreur API :", err));
   }, [navigate]);
 
-  const handleDelete = async () => {
-    const confirmResult = await Swal.fire({
-      icon: "warning",
-      title: "Supprimer votre compte ?",
-      text: "Cette action est irréversible. Voulez-vous continuer ?",
-      showCancelButton: true,
-      confirmButtonText: "Oui, supprimer",
-      cancelButtonText: "Annuler",
-      confirmButtonColor: "#d33",
-      cancelButtonColor: "#3085d6"
+  const handleLogout = () => {
+    localStorage.clear();
+    Swal.fire({
+      icon: "success",
+      title: "Déconnexion réussie",
+      text: "À bientôt 👋",
     });
-
-    if (!confirmResult.isConfirmed) return;
-
-    try {
-      const token = localStorage.getItem("token");
-
-      await axios.delete(
-        `http://localhost:5000/api/auth/users/${user._id}`,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-
-      await Swal.fire({
-        icon: "success",
-        title: "Compte supprimé",
-        text: "Votre compte a bien été supprimé ❌",
-      });
-
-      localStorage.clear();
-      navigate("/");
-
-    } catch (err) {
-      console.error("Erreur suppression :", err.response?.data || err.message);
-      Swal.fire({
-        icon: "error",
-        title: "Erreur",
-        text: err.response?.data?.message || "Erreur lors de la suppression",
-      });
-    }
+    navigate("/");
   };
 
+  // Correspondance champs <-> base MongoDB Users
   const fields = [
-    { label: "Nom", key: "lastname" },
-    { label: "Prénom", key: "firstname" },
+    { label: "Nom", key: "nom" },
+    { label: "Prénom", key: "prenom" },
     { label: "Email", key: "email" },
-    { label: "Adresse", key: "address" },
-    { label: "Téléphone", key: "phone" },
+    { label: "Adresse", key: "adresse" },
+    { label: "Téléphone", key: "telephone" },
   ];
 
   return (
     <section className="login-section">
       <div className="login-container">
+        
         <div className="login-header">
           <h2>Mon Profil</h2>
           <p>Gérez vos informations personnelles</p>
@@ -79,7 +74,7 @@ function Profile() {
         {editing ? (
           <div>
             <Register userId={user._id} />
-            <button 
+            <button
               onClick={() => setEditing(false)}
               className="login-button"
               style={{ 
@@ -93,21 +88,19 @@ function Profile() {
         ) : (
           <div className="profile-content">
 
-            {/* Infos du profil */}
             <div className="profile-info">
-              {fields.map((item, i) => (
-                <div className="info-item" key={i}>
-                  <label className="info-label">{item.label} :</label>
-                  <span className="info-value">
-                    {user[item.key] || "Non renseigné"}
-                  </span>
-                </div>
-              ))}
+              {fields.map((item, i) =>
+                user[item.key] ? (
+                  <div className="info-item" key={i}>
+                    <label className="info-label">{item.label} :</label>
+                    <span className="info-value">{user[item.key]}</span>
+                  </div>
+                ) : null
+              )}
             </div>
 
-            {/* Boutons */}
             <div className="profile-actions">
-              <button 
+              <button
                 onClick={() => setEditing(true)}
                 className="login-button"
                 style={{ marginBottom: "2rem" }}
@@ -115,27 +108,12 @@ function Profile() {
                 ✏ Modifier le profil
               </button>
 
-              {/* Zone Danger */}
-              <div className="danger-zone">
-                <h3 style={{ 
-                  color: "#dc3545", 
-                  marginBottom: "1rem",
-                  borderBottom: "1px solid #dc3545",
-                  paddingBottom: "0.5rem"
-                }}>
-                  Zone de danger
-                </h3>
-                <button 
-                  onClick={handleDelete}
-                  className="login-button"
-                  style={{ 
-                    background: "linear-gradient(135deg, #dc3545, #c82333)",
-                    boxShadow: "0 4px 15px rgba(220, 53, 69, 0.3)"
-                  }}
-                >
-                  🗑 Supprimer mon compte
-                </button>
-              </div>
+              <button
+                onClick={handleLogout}
+                className="login-button"
+              >
+                🔓 Se déconnecter
+              </button>
             </div>
 
           </div>

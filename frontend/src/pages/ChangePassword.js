@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import Swal from "sweetalert2";
 import "./ChangePassword.css";
 
 function ChangePassword() {
@@ -13,13 +14,20 @@ function ChangePassword() {
     e.preventDefault();
 
     const token = localStorage.getItem("token");
+    if (!token) {
+      return Swal.fire({
+        icon: "warning",
+        title: "Vous n'êtes pas connecté",
+        text: "Veuillez vous connecter avant de changer votre mot de passe.",
+      });
+    }
 
     try {
       await axios.put(
-        "http://localhost:5000/api/auth/change-password", // ✔ route correcte
+        "http://localhost:5000/api/auth/update-profile",
         {
-          ancien_mot_de_passe: oldPassword,       // ✔ clé backend
-          nouveau_mot_de_passe: newPassword,      // ✔ clé backend
+          oldPassword: oldPassword,
+          newPassword: newPassword,
         },
         {
           headers: {
@@ -29,14 +37,21 @@ function ChangePassword() {
         }
       );
 
-      alert("Mot de passe modifié avec succès 🎉");
-      navigate("/profile");
+      Swal.fire({
+        icon: "success",
+        title: "Mot de passe modifié 🎉",
+        text: "Votre mot de passe a été mis à jour avec succès.",
+        confirmButtonText: "OK",
+      }).then(() => navigate("/profile"));
 
     } catch (err) {
-      alert(
-        err.response?.data?.message ||
-        "Erreur lors du changement de mot de passe"
-      );
+      Swal.fire({
+        icon: "error",
+        title: "Erreur",
+        text:
+          err.response?.data?.message ||
+          "Impossible de changer le mot de passe.",
+      });
     }
   };
 
@@ -50,23 +65,25 @@ function ChangePassword() {
 
         <form className="login-form" onSubmit={handleChangePassword}>
           <div className="form-group">
+            <label>Ancien mot de passe</label>
             <input
               type="password"
-              placeholder="Ancien mot de passe"
               className="form-input"
               value={oldPassword}
               onChange={(e) => setOldPassword(e.target.value)}
+              placeholder="Entrez votre ancien mot de passe"
               required
             />
           </div>
 
           <div className="form-group">
+            <label>Nouveau mot de passe</label>
             <input
               type="password"
-              placeholder="Nouveau mot de passe"
               className="form-input"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
+              placeholder="Entrez votre nouveau mot de passe"
               required
             />
           </div>
@@ -76,9 +93,7 @@ function ChangePassword() {
           </button>
 
           <div className="login-footer">
-            <p>
-              <a href="/profile" className="login-link">Retour au profil</a>
-            </p>
+            <p><a href="/profile" className="login-link">Retour au profil</a></p>
           </div>
         </form>
       </div>
