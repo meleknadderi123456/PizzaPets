@@ -1,3 +1,4 @@
+//server.js
 require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
@@ -6,7 +7,7 @@ const connectDB = require("./config/db");
 // Import des routes
 const authRoutes = require("./routes/authRoutes");
 const adminRoutes = require("./routes/adminRoutes");
-
+const authMiddleware = require("./routes/authMiddleware")
 const app = express();
 
 /* =========================================
@@ -38,6 +39,7 @@ connectDB();
 ========================================= */
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/auth", authMiddleware);
 
 /* =========================================
          Route test serveur

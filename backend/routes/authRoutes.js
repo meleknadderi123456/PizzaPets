@@ -1,3 +1,4 @@
+//authRoutes.js
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
@@ -139,5 +140,38 @@ router.get("/all-users", async (req, res) => {
     res.status(500).json({ message: "Erreur serveur", error: err.message });
   }
 });
+/* ==========================
+     UPDATE USER (Admin)
+========================== */
+router.put("/update-user/:id", async (req, res) => {
+  try {
+    const { nom, prenom, email, adresse, telephone } = req.body;
+
+    const user = await User.findByIdAndUpdate(
+      req.params.id,
+      { nom, prenom, email, adresse, telephone },
+      { new: true }
+    );
+
+    if (!user) return res.status(404).json({ message: "Utilisateur introuvable" });
+
+    res.json({ message: "Utilisateur modifié", user });
+  } catch (err) {
+    res.status(500).json({ message: "Erreur serveur", error: err.message });
+  }
+});
+
+/* ==========================
+     DELETE USER (Admin)
+========================== */
+router.delete("/delete-user/:id", async (req, res) => {
+  try {
+    await User.findByIdAndDelete(req.params.id);
+    res.json({ message: "Utilisateur supprimé" });
+  } catch (err) {
+    res.status(500).json({ message: "Erreur serveur", error: err.message });
+  }
+});
+
 
 module.exports = router;
