@@ -1,9 +1,9 @@
-import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import React, { useState, useEffect } from "react";
+import axios from "axios";
 
 export default function UserManagement() {
   const [users, setUsers] = useState([]);
-  const [editUser, setEditUser] = useState(null); // utilisateur en édition
+  const [editUser, setEditUser] = useState(null);
   const [formData, setFormData] = useState({
     nom: "",
     prenom: "",
@@ -16,25 +16,16 @@ export default function UserManagement() {
     fetchUsers();
   }, []);
 
-  const fetchUsers = async () => {
-    try {
-      const res = await axios.get('http://localhost:5000/api/auth/all-users');
-      setUsers(res.data);
-    } catch (error) {
-      console.error('Erreur:', error);
-    }
-  };
+ const fetchUsers = async () => {
+  try {
+    const res = await axios.get("http://localhost:5000/api/auth/all-users");
+    console.log("Users fetched:", res.data); // <-- Ajoute ceci
+    setUsers(res.data);
+  } catch (error) {
+    console.error("Erreur:", error);
+  }
+};
 
-  const deleteUser = async (id) => {
-    if (!window.confirm("Supprimer cet utilisateur ?")) return;
-
-    try {
-      await axios.delete(`http://localhost:5000/api/auth/delete-user/${id}`);
-      fetchUsers();
-    } catch (error) {
-      console.error("Erreur:", error);
-    }
-  };
 
   const handleEditClick = (user) => {
     setEditUser(user._id);
@@ -52,58 +43,92 @@ export default function UserManagement() {
   };
 
   const updateUser = async (e) => {
-  e.preventDefault();
-  try {
-    const token = localStorage.getItem("token");
+    e.preventDefault();
+    try {
+      // Pour admin : pas besoin de token si ton backend ne vérifie pas
+      const res = await axios.put(
+        `http://localhost:5000/api/auth/update-user/${editUser}`,
+        formData
+      );
 
-    await axios.put(
-      `http://localhost:5000/api/auth/update-user/${editUser}`,
-      formData,
-      {
-        headers: { Authorization: `Bearer ${token}` }
-      }
-    );
+      console.log(res.data);
+      setEditUser(null);
+      fetchUsers();
+    } catch (error) {
+      console.error("Erreur:", error.response?.data || error);
+    }
+  };
 
-    setEditUser(null);
-    fetchUsers();
-  } catch (error) {
-    console.error("Erreur:", error.response?.data || error);
-  }
-};
+  const deleteUser = async (id) => {
+    if (!window.confirm("Supprimer cet utilisateur ?")) return;
+    try {
+      await axios.delete(`http://localhost:5000/api/auth/delete-user/${id}`);
+      fetchUsers();
+    } catch (error) {
+      console.error("Erreur:", error);
+    }
+  };
 
   return (
     <div className="management-section">
       <h2>Gestion des Utilisateurs</h2>
 
-      {/* FORMULAIRE MODIFICATION */}
       {editUser && (
         <form onSubmit={updateUser} className="edit-form">
           <h3>Modifier Utilisateur</h3>
-          <input name="nom" value={formData.nom} onChange={handleChange} />
-          <input name="prenom" value={formData.prenom} onChange={handleChange} />
-          <input name="email" value={formData.email} onChange={handleChange} />
-          <input name="adresse" value={formData.adresse} onChange={handleChange} />
-          <input name="telephone" value={formData.telephone} onChange={handleChange} />
+          <input
+            name="nom"
+            value={formData.nom}
+            onChange={handleChange}
+            placeholder="Nom"
+            required
+          />
+          <input
+            name="prenom"
+            value={formData.prenom}
+            onChange={handleChange}
+            placeholder="Prénom"
+            required
+          />
+          <input
+            name="email"
+            value={formData.email}
+            onChange={handleChange}
+            placeholder="Email"
+            required
+          />
+          <input
+            name="adresse"
+            value={formData.adresse}
+            onChange={handleChange}
+            placeholder="Adresse"
+          />
+          <input
+            name="telephone"
+            value={formData.telephone}
+            onChange={handleChange}
+            placeholder="Téléphone"
+          />
 
           <button type="submit">Sauvegarder</button>
-          <button type="button" onClick={() => setEditUser(null)}>Annuler</button>
+          <button type="button" onClick={() => setEditUser(null)}>
+            Annuler
+          </button>
         </form>
       )}
 
-      {/* TABLE DES USERS */}
       <div className="users-table">
         <table>
           <thead>
             <tr>
               <th>Nom</th>
-              <th>Prenom</th>
+              <th>Prénom</th>
               <th>Email</th>
               <th>Adresse</th>
-              <th>Telephone</th>
+              <th>Téléphone</th>
               <th>Actions</th>
             </tr>
           </thead>
-
           <tbody>
             {users.map((user) => (
               <tr key={user._id}>
@@ -112,7 +137,6 @@ export default function UserManagement() {
                 <td>{user.email}</td>
                 <td>{user.adresse}</td>
                 <td>{user.telephone}</td>
-
                 <td>
                   <button onClick={() => handleEditClick(user)}>Modifier</button>
                   <button onClick={() => deleteUser(user._id)}>Supprimer</button>
@@ -120,7 +144,6 @@ export default function UserManagement() {
               </tr>
             ))}
           </tbody>
-
         </table>
       </div>
     </div>
