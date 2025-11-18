@@ -31,24 +31,6 @@ module.exports = function (req, res, next) {
     }
     return res.status(400).json({ message: "Token invalide" });
   }
-  const updateUser = async (e) => {
-  e.preventDefault();
-  try {
-    const token = localStorage.getItem("token");
-
-    await axios.put(
-      `http://localhost:5000/api/auth/update-user/${editUser}`,
-      formData,
-      {
-        headers: { Authorization: `Bearer ${token}` }
-      }
-    );
-
-    setEditUser(null);
-    fetchUsers();
-  } catch (error) {
-    console.error("Erreur:", error.response?.data || error);
-  }
-};
+ 
 
 };
