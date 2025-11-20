@@ -1,0 +1,156 @@
+/* ===== Section générale ===== */
+.management-section {
+  max-width: 900px;
+  margin: 40px auto;
+  padding: 20px;
+  background-color: #0d0d0d; /* fond noir */
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.7);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: #f5a623; /* texte orange clair */
+}
+
+.management-section h2 {
+  text-align: center;
+  color: #ff9500; /* titre orange vif */
+  margin-bottom: 25px;
+}
+
+/* ===== Formulaire ===== */
+.edit-form {
+  background-color: #1a1a1a; /* fond gris très foncé */
+  padding: 20px;
+  border-radius: 10px;
+  margin-bottom: 30px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.7);
+}
+
+.edit-form h3 {
+  margin-bottom: 15px;
+  color: #ff9500;
+}
+
+.edit-form input {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 12px;
+  border: 1px solid #333;
+  border-radius: 6px;
+  font-size: 14px;
+  background-color: #0d0d0d; /* fond noir dans les inputs */
+  color: #ffffff; /* texte blanc dans les inputs */
+}
+
+.edit-form input::placeholder {
+  color: #f5a623; /* placeholder orange clair */
+}
+
+.edit-form input:focus {
+  border-color: #ff9500; /* contour orange vif au focus */
+  outline: none;
+}
+
+/* ===== Boutons ===== */
+.btn-edit,
+.btn-delete,
+.btn-save,
+.btn-cancel {
+  font-size: 14px;
+  font-weight: 500;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.btn-edit {
+  background-color: #ff9500; /* orange vif */
+  color: #0d0d0d; /* texte noir */
+  margin-right: 5px;
+}
+
+.btn-edit:hover {
+  background-color: #e08500;
+  transform: scale(1.05);
+}
+
+.btn-delete {
+  background-color: #ff3b00; /* rouge orangé */
+  color: #fff;
+}
+
+.btn-delete:hover {
+  background-color: #e03300;
+  transform: scale(1.05);
+}
+
+.btn-save {
+  background-color: #ffa500; /* orange vif */
+  color: #0d0d0d;
+  margin-right: 10px;
+}
+
+.btn-save:hover {
+  background-color: #e69500;
+  transform: scale(1.05);
+}
+
+.btn-cancel {
+  background-color: #555555; /* gris foncé */
+  color: #fff;
+}
+
+.btn-cancel:hover {
+  background-color: #444444;
+  transform: scale(1.05);
+}
+
+/* ===== Tableau ===== */
+.users-table {
+  overflow-x: auto;
+}
+
+.users-table table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: #1a1a1a; /* fond gris foncé */
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.7);
+}
+
+.users-table th,
+.users-table td {
+  padding: 12px 15px;
+  text-align: left;
+  color: #ffffff !important; /* texte blanc */
+}
+
+.users-table th {
+  background-color: #0d0d0d; /* noir profond */
+  color: #ff9500 !important; /* titre orange vif */
+  font-weight: 600;
+}
+
+.users-table tr:nth-child(even) {
+  background-color: #222222;
+}
+
+.users-table tr:hover {
+  background-color: #333333;
+}
+
+/* ===== Responsive ===== */
+@media screen and (max-width: 768px) {
+  .edit-form input {
+    font-size: 13px;
+  }
+  .btn-edit, .btn-delete, .btn-save, .btn-cancel {
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+  .users-table th, .users-table td {
+    padding: 10px 8px;
+  }
+}

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
+import "./UserManagement.css";
 
 export default function UserManagement() {
   const [users, setUsers] = useState([]);
@@ -16,16 +17,15 @@ export default function UserManagement() {
     fetchUsers();
   }, []);
 
- const fetchUsers = async () => {
-  try {
-    const res = await axios.get("http://localhost:5000/api/auth/all-users");
-    console.log("Users fetched:", res.data); // <-- Ajoute ceci
-    setUsers(res.data);
-  } catch (error) {
-    console.error("Erreur:", error);
-  }
-};
-
+  const fetchUsers = async () => {
+    try {
+      const res = await axios.get("http://localhost:5000/api/auth/all-users");
+      console.log("Users fetched:", res.data);
+      setUsers(res.data);
+    } catch (error) {
+      console.error("Erreur:", error);
+    }
+  };
 
   const handleEditClick = (user) => {
     setEditUser(user._id);
@@ -45,12 +45,10 @@ export default function UserManagement() {
   const updateUser = async (e) => {
     e.preventDefault();
     try {
-      // Pour admin : pas besoin de token si ton backend ne vérifie pas
       const res = await axios.put(
         `http://localhost:5000/api/auth/update-user/${editUser}`,
         formData
       );
-
       console.log(res.data);
       setEditUser(null);
       fetchUsers();
@@ -110,8 +108,8 @@ export default function UserManagement() {
             placeholder="Téléphone"
           />
 
-          <button type="submit">Sauvegarder</button>
-          <button type="button" onClick={() => setEditUser(null)}>
+          <button type="submit" className="btn-save">Sauvegarder</button>
+          <button type="button" className="btn-cancel" onClick={() => setEditUser(null)}>
             Annuler
           </button>
         </form>
@@ -138,8 +136,12 @@ export default function UserManagement() {
                 <td>{user.adresse}</td>
                 <td>{user.telephone}</td>
                 <td>
-                  <button onClick={() => handleEditClick(user)}>Modifier</button>
-                  <button onClick={() => deleteUser(user._id)}>Supprimer</button>
+                  <button className="btn-edit" onClick={() => handleEditClick(user)}>
+                    Modifier
+                  </button>
+                  <button className="btn-delete" onClick={() => deleteUser(user._id)}>
+                    Supprimer
+                  </button>
                 </td>
               </tr>
             ))}
