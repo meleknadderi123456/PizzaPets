@@ -11,6 +11,16 @@ export default function AdminLogin() {
   const handleLogin = async (e) => {
     e.preventDefault();
 
+    // 🔹 Vérification mot de passe avant envoi
+    if (password.length < 6) {
+      Swal.fire({
+        icon: "error",
+        title: "Mot de passe trop court",
+        text: "Le mot de passe doit contenir au moins 6 caractères",
+      });
+      return; // Stop la soumission
+    }
+
     try {
       const response = await fetch("http://localhost:5000/api/admin/login", {
         method: "POST",
@@ -80,6 +90,12 @@ export default function AdminLogin() {
               placeholder="Votre mot de passe"
               required
             />
+            {/* 🔹 Message temps réel */}
+            {password && password.length < 6 && (
+              <p style={{ color: "red", fontSize: "0.9rem" }}>
+                Le mot de passe doit contenir au moins 6 caractères
+              </p>
+            )}
           </div>
 
           <button type="submit" className="login-button">

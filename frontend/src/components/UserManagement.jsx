@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
+import Swal from "sweetalert2"; // ⬅️ Import SweetAlert2
 import "./UserManagement.css";
 
 export default function UserManagement() {
@@ -57,13 +58,35 @@ export default function UserManagement() {
     }
   };
 
+  // 🔹 Suppression avec SweetAlert2
   const deleteUser = async (id) => {
-    if (!window.confirm("Supprimer cet utilisateur ?")) return;
+    const result = await Swal.fire({
+      title: "Supprimer cet utilisateur ?",
+      text: "Cette action est irréversible !",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Oui, supprimer",
+      cancelButtonText: "Annuler",
+    });
+
+    if (!result.isConfirmed) return; // Stop si l’utilisateur annule
+
     try {
       await axios.delete(`http://localhost:5000/api/auth/delete-user/${id}`);
-      fetchUsers();
+      Swal.fire({
+        icon: "success",
+        title: "Utilisateur supprimé",
+        timer: 1500,
+        showConfirmButton: false,
+      });
+      fetchUsers(); // recharge la liste
     } catch (error) {
       console.error("Erreur:", error);
+      Swal.fire({
+        icon: "error",
+        title: "Erreur",
+        text: "Impossible de supprimer cet utilisateur",
+      });
     }
   };
 
