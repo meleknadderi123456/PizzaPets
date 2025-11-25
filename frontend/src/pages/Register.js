@@ -16,6 +16,7 @@ function Register({ userId }) {
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [telError, setTelError] = useState(""); // 🔹 Message d'erreur téléphone
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -34,21 +35,43 @@ function Register({ userId }) {
     }
   }, [userId]);
 
+  // 🔹 Contrôle de saisie pour téléphone : uniquement chiffres, max 8
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+
+    if (name === "telephone") {
+      if (/^\d{0,8}$/.test(value)) {
+        setForm({ ...form, [name]: value });
+        setTelError(""); // pas d'erreur
+      } else {
+        setTelError("Le numéro de téléphone doit contenir 8 chiffres max et uniquement des chiffres.");
+      }
+    } else {
+      setForm({ ...form, [name]: value });
+    }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // ✅ Vérification mot de passe minimum 8 caractères
+    // Vérification mot de passe minimum 8 caractères
     if (newPassword.length < 8) {
       Swal.fire({
         icon: "error",
         title: "Mot de passe trop court",
         text: "Le mot de passe doit contenir au moins 8 caractères",
       });
-      return; // Stop la soumission
+      return;
+    }
+
+    // Vérification téléphone exact 8 chiffres
+    if (form.telephone && form.telephone.length !== 8) {
+      Swal.fire({
+        icon: "error",
+        title: "Téléphone invalide",
+        text: "Le numéro de téléphone doit contenir exactement 8 chiffres",
+      });
+      return;
     }
 
     setLoading(true);
@@ -59,12 +82,7 @@ function Register({ userId }) {
         const res = await axios.put(
           "http://localhost:5000/api/auth/update-profile",
           { ...form, oldPassword, newPassword },
-          {
-            headers: { 
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`
-            }
-          }
+          { headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` } }
         );
 
         Swal.fire({
@@ -73,10 +91,7 @@ function Register({ userId }) {
           text: res.data.message
         });
 
-        const updatedUser = {
-          ...JSON.parse(localStorage.getItem("user")),
-          ...form
-        };
+        const updatedUser = { ...JSON.parse(localStorage.getItem("user")), ...form };
         localStorage.setItem("user", JSON.stringify(updatedUser));
 
       } else {
@@ -107,93 +122,43 @@ function Register({ userId }) {
       <div className="login-container">
         <div className="login-header">
           <h2>{userId ? "Modifier mon profil" : "Inscription"}</h2>
-          <p>
-            {userId
-              ? "Modifiez vos informations personnelles"
-              : "Créez votre compte pour continuer"}
-          </p>
+          <p>{userId ? "Modifiez vos informations personnelles" : "Créez votre compte pour continuer"}</p>
         </div>
 
         <form className="login-form" onSubmit={handleSubmit}>
-
           <label>Nom *</label>
-          <input
-            className="form-input"
-            name="nom"
-            value={form.nom}
-            onChange={handleChange}
-            required
-          />
+          <input className="form-input" name="nom" value={form.nom} onChange={handleChange} required />
 
           <label>Prénom *</label>
-          <input
-            className="form-input"
-            name="prenom"
-            value={form.prenom}
-            onChange={handleChange}
-            required
-          />
+          <input className="form-input" name="prenom" value={form.prenom} onChange={handleChange} required />
 
           <label>Email *</label>
-          <input
-            className="form-input"
-            name="email"
-            type="email"
-            value={form.email}
-            onChange={handleChange}
-            required
-          />
+          <input className="form-input" name="email" type="email" value={form.email} onChange={handleChange} required />
 
           {userId && (
             <>
               <label>Ancien mot de passe</label>
-              <input
-                className="form-input"
-                type="password"
-                value={oldPassword}
-                onChange={(e) => setOldPassword(e.target.value)}
-                required={userId}
-              />
+              <input className="form-input" type="password" value={oldPassword} onChange={(e) => setOldPassword(e.target.value)} required={userId} />
             </>
           )}
 
           <label>{userId ? "Nouveau mot de passe" : "Mot de passe *"}</label>
-          <input
-            className="form-input"
-            type="password"
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-            required={!userId}
-          />
-          {/* ✅ Message temps réel si mot de passe trop court */}
+          <input className="form-input" type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required={!userId} />
           {newPassword && newPassword.length < 8 && (
-            <p style={{ color: "red", fontSize: "0.9rem" }}>
-              Le mot de passe doit contenir au moins 8 caractères
-            </p>
+            <p style={{ color: "red", fontSize: "0.9rem" }}>Le mot de passe doit contenir au moins 8 caractères</p>
           )}
 
           <label>Adresse</label>
-          <input
-            className="form-input"
-            name="adresse"
-            value={form.adresse}
-            onChange={handleChange}
-          />
+          <input className="form-input" name="adresse" value={form.adresse} onChange={handleChange} />
 
           <label>Téléphone</label>
-          <input
-            className="form-input"
-            name="telephone"
-            value={form.telephone}
-            onChange={handleChange}
-          />
+          <input className="form-input" name="telephone" value={form.telephone} onChange={handleChange} />
+          {telError && (
+            <p style={{ color: "red", fontSize: "0.9rem" }}>{telError}</p>
+          )}
 
           <button type="submit" className="login-button" disabled={loading}>
-            {loading
-              ? "Traitement..."
-              : userId
-                ? "Enregistrer les modifications"
-                : "Créer mon compte"}
+            {loading ? "Traitement..." : userId ? "Enregistrer les modifications" : "Créer mon compte"}
           </button>
         </form>
 

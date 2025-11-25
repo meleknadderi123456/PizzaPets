@@ -39,12 +39,48 @@ export default function UserManagement() {
     });
   };
 
+  // 🔹 Contrôle de saisie pour téléphone et email
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+
+    if (name === "telephone") {
+      // Autorise uniquement les chiffres et max 8 caractères
+      if (/^\d{0,8}$/.test(value)) {
+        setFormData({ ...formData, [name]: value });
+      }
+    } else if (name === "email") {
+      // Autorise uniquement un email valide (regex simple)
+      if (value === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+        setFormData({ ...formData, [name]: value });
+      }
+    } else {
+      setFormData({ ...formData, [name]: value });
+    }
   };
 
   const updateUser = async (e) => {
     e.preventDefault();
+
+    // Validation téléphone avant envoi
+    if (formData.telephone && formData.telephone.length !== 8) {
+      Swal.fire({
+        icon: "error",
+        title: "Erreur",
+        text: "Le numéro de téléphone doit contenir exactement 8 chiffres.",
+      });
+      return;
+    }
+
+    // Validation email avant envoi
+    if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      Swal.fire({
+        icon: "error",
+        title: "Erreur",
+        text: "Veuillez saisir une adresse email valide.",
+      });
+      return;
+    }
+
     try {
       const res = await axios.put(
         `http://localhost:5000/api/auth/update-user/${editUser}`,
@@ -58,7 +94,6 @@ export default function UserManagement() {
     }
   };
 
-  // 🔹 Suppression avec SweetAlert2
   const deleteUser = async (id) => {
     const result = await Swal.fire({
       title: "Supprimer cet utilisateur ?",
@@ -69,7 +104,7 @@ export default function UserManagement() {
       cancelButtonText: "Annuler",
     });
 
-    if (!result.isConfirmed) return; // Stop si l’utilisateur annule
+    if (!result.isConfirmed) return;
 
     try {
       await axios.delete(`http://localhost:5000/api/auth/delete-user/${id}`);
@@ -79,7 +114,7 @@ export default function UserManagement() {
         timer: 1500,
         showConfirmButton: false,
       });
-      fetchUsers(); // recharge la liste
+      fetchUsers();
     } catch (error) {
       console.error("Erreur:", error);
       Swal.fire({
