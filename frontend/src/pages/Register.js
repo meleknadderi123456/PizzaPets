@@ -40,24 +40,32 @@ function Register({ userId }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    // ✅ Vérification mot de passe minimum 8 caractères
+    if (newPassword.length < 8) {
+      Swal.fire({
+        icon: "error",
+        title: "Mot de passe trop court",
+        text: "Le mot de passe doit contenir au moins 8 caractères",
+      });
+      return; // Stop la soumission
+    }
+
     setLoading(true);
 
     try {
       if (userId) {
         const token = localStorage.getItem("token");
         const res = await axios.put(
-  "http://localhost:5000/api/auth/update-profile",
-  { ...form, oldPassword, newPassword },
-  {
-    headers: { 
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`
-    }
-  }
-);
-
-
-       
+          "http://localhost:5000/api/auth/update-profile",
+          { ...form, oldPassword, newPassword },
+          {
+            headers: { 
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`
+            }
+          }
+        );
 
         Swal.fire({
           icon: "success",
@@ -157,6 +165,12 @@ function Register({ userId }) {
             onChange={(e) => setNewPassword(e.target.value)}
             required={!userId}
           />
+          {/* ✅ Message temps réel si mot de passe trop court */}
+          {newPassword && newPassword.length < 8 && (
+            <p style={{ color: "red", fontSize: "0.9rem" }}>
+              Le mot de passe doit contenir au moins 8 caractères
+            </p>
+          )}
 
           <label>Adresse</label>
           <input
