@@ -1,42 +1,54 @@
 import React from "react";
-import SpecialityCard from "./SpecialityCard";
+import './Specialities.css';
 
 export default function Specialities() {
-  const specialities = [
-    {
-      img: "/assets/pizza2.png",
-      title: "Margherita Classique",
-      desc: "Un goût simple mais irrésistible, avec de la mozzarella fondante et du basilic frais.",
-      price: "16,99 €"
+  const pizzas = [
+    { 
+      name: "Pizza Marguerita", 
+      description: "Sauce tomate, mozzarella, olives",
+      img: "/picture/pizza margherita.jpeg"
     },
-    {
-      img: "/assets/pizza3.png",
-      title: "Délice au Pesto",
-      desc: "Un mélange savoureux de sauce au pesto, fromage et tomates cerises.",
-      price: "18,99 €"
+    { 
+      name: "Pizza Thon", 
+      description: "Sauce tomate, thon, olives noires",
+      img: "/picture/pizza thon.webp"
     },
-    {
-      img: "/assets/pizza4.png",
-      title: "Hawaïenne Gourmande",
-      desc: "Le parfait équilibre entre le sucré et le salé avec ananas et jambon.",
-      price: "14,99 €"
-    },
+    { 
+      name: "Pizza Fruits de mer", 
+      description: "Crevettes, calmars, fromage",
+      img: "/picture/Pizza-Fruit-de-Mer.png"
+    }
   ];
 
   return (
-    <section id="specialite" className="speciality">
-      <h2 className="section-title">Nos <span>Spécialités</span></h2>
-      <div className="card-container">
-        {specialities.map((item, index) => (
-          <SpecialityCard
-            key={index}
-            img={item.img}
-            title={item.title}
-            desc={item.desc}
-            price={item.price}
-          />
+    <div id="specialite" style={{ padding: "25px", textAlign: "center", color: "black" }}>
+      <h1 style={{ fontSize: "28px", fontWeight: "bold", marginBottom: "20px" }}>
+        🍕 Nos Spécialités
+      </h1>
+
+      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "15px" }}>
+        {pizzas.map((p, i) => (
+          <div
+            key={i}
+            style={{
+              border: "1px solid #ddd",
+              width: "200px",
+              padding: "15px",
+              borderRadius: "10px",
+              background: "#fff",
+              textAlign: "center"
+            }}
+          >
+            <img 
+              src={p.img} 
+              alt={p.name} 
+              style={{ width: "100%", borderRadius: "10px", marginBottom: "10px" }}
+            />
+            <h2 style={{ fontSize: "20px", fontWeight: "bold" }}>{p.name}</h2>
+            <p style={{ fontSize: "14px", margin: "5px 0" }}>{p.description}</p>
+          </div>
         ))}
       </div>
-    </section>
+    </div>
   );
 }
