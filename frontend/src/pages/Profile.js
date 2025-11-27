@@ -33,8 +33,6 @@ function Profile() {
     })
       .then(res => res.json())
       .then(data => {
-        console.log("Profil depuis API :", data);
-
         if (data) {
           setUser(data);
           localStorage.setItem("user", JSON.stringify(data));
@@ -51,6 +49,19 @@ function Profile() {
       text: "À bientôt 👋",
     });
     navigate("/");
+  };
+
+  // Actions pour les nouveaux boutons
+  const handleOrder = () => {
+    navigate("/menu"); // redirection vers la page du menu / panier
+  };
+
+  const handleClaim = () => {
+    Swal.fire({
+      icon: "info",
+      title: "Réclamation",
+      text: "Votre réclamation sera traitée rapidement !",
+    });
   };
 
   // Correspondance champs <-> base MongoDB Users
@@ -103,7 +114,7 @@ function Profile() {
               <button
                 onClick={() => setEditing(true)}
                 className="login-button"
-                style={{ marginBottom: "2rem" }}
+                style={{ marginBottom: "1rem" }}
               >
                 ✏ Modifier le profil
               </button>
@@ -111,9 +122,28 @@ function Profile() {
               <button
                 onClick={handleLogout}
                 className="login-button"
+                style={{ marginBottom: "1rem" }}
               >
                 🔓 Se déconnecter
               </button>
+
+              {/* Nouveaux boutons */}
+              <button
+                onClick={handleOrder}
+                className="login-button"
+                style={{ marginBottom: "1rem", backgroundColor: "#28a745" }}
+              >
+                🛒 Passer la commande
+              </button>
+
+              <button
+                onClick={handleClaim}
+                className="login-button"
+                style={{ backgroundColor: "#ffc107" }}
+              >
+                ⚠ Réclamer
+              </button>
+
             </div>
 
           </div>

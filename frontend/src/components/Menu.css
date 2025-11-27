@@ -241,3 +241,25 @@
 .cart-sidebar li {
   margin-bottom: 10px;
 }
+/* ────────────── Bouton "Passer la commande" ────────────── */
+.order-now-btn {
+  width: 100%;
+  margin-top: 15px;
+  padding: 10px;
+  border: none;
+  background-color: #ff6600; 
+  color: white;
+  font-size: 16px;
+  font-weight: 700;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.3s ease;
+  display: block;
+  text-align: center;
+}
+
+.order-now-btn:hover {
+  background-color: #e65c00;
+  transform: scale(1.03);
+}
+

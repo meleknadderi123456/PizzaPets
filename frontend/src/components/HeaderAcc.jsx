@@ -7,15 +7,15 @@ export default function HeaderAcc({ scrollToSection }) {
   return (
     <header className="navbar">
       <div className="logo">
-        Pizza pete's<span className="dot">.</span>
+        Pizza pete's<span className="dot"></span>
       </div>
 
       <nav className="nav-links">
         <button onClick={() => scrollToSection("accueil")}>Accueil</button>
         <button onClick={() => scrollToSection("specialite")}>Spécialités</button>
-        <button onClick={() => scrollToSection("apropos")}>À propos</button>
+      
         <button onClick={() => navigate("/menu")}>Menu</button>
-        <button onClick={() => scrollToSection("avis")}>Avis</button>
+        
       </nav>
 
       <button

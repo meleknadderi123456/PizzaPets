@@ -1,9 +1,13 @@
 import React, { useState } from "react";
 import "./Menu.css";
 import MenuCard from "./MenuCard";
+import { useNavigate } from "react-router-dom";
+
 
 export default function Menu() {
   const [cart, setCart] = useState([]);
+  const navigate = useNavigate();
+
 
   const addToCart = (item) => {
     const index = cart.findIndex(
@@ -42,7 +46,7 @@ export default function Menu() {
     setCart(newCart);
   };
 
-  // Pizzas fixes
+  // ------------------ Pizzas fixes -------------------
   const specialities = [
     {
       img: "/picture/pizza thon.webp",
@@ -76,7 +80,7 @@ export default function Menu() {
     },
   ];
 
-  // Pizza personnalisée
+  // ------------------ Pizza personnalisée -------------------
   const taillePrix = { mini: 2.5, moyenne: 4, familiale: 6 };
   const ingredientsList = [
     { name: "Fromage", price: 2 },
@@ -103,7 +107,7 @@ export default function Menu() {
   const totalIngredients = selectedIngredients.reduce((sum, i) => sum + i.price, 0);
   const total = taillePrix[selectedTaille] + totalIngredients;
 
-  // Boissons
+  // ------------------ Boissons -------------------
   const drinks = [
     { name: "Coca-Cola", price: 2 },
     { name: "Boga-cidre", price: 2 },
@@ -111,7 +115,7 @@ export default function Menu() {
     { name: "Eau", price: 1 },
   ];
 
-  // Frites / Suppléments
+  // ------------------ Frites / Suppléments -------------------
   const fries = [
     { name: "Frites", price: 3 },
     { name: "Sauce supplémentaire", price: 1 },
@@ -121,29 +125,38 @@ export default function Menu() {
     <section id="menu" className="speciality">
       <h2 className="section-title">Nos <span>Menu</span></h2>
 
-      {/* --- Panier fixe en haut à droite --- */}
+      {/* 🔥 PANIER FIXE EN HAUT À DROITE */}
       <div className="cart-sidebar">
         <h2>🛒 Panier</h2>
         {cart.length === 0 ? (
           <p>Votre panier est vide.</p>
         ) : (
-          <ul>
-            {cart.map((item, index) => (
-              <li key={index}>
-                {item.name} {item.size ? `- ${item.size}` : ""} : {(item.price * item.quantity).toFixed(2)} dt
-                <span style={{ margin: "0 10px" }}>x {item.quantity}</span>
-                <div className="cart-btns">
-                  <button onClick={() => increaseQuantity(index)}>+</button>
-                  <button onClick={() => decreaseQuantity(index)}>-</button>
-                  <button className="remove-btn" onClick={() => removeItem(index)}>Supprimer</button>
-                </div>
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul>
+              {cart.map((item, index) => (
+                <li key={index}>
+                  {item.name} {item.size ? `- ${item.size}` : ""} :
+                  {(item.price * item.quantity).toFixed(2)} dt
+                  <span style={{ margin: "0 10px" }}>x {item.quantity}</span>
+
+                  <div className="cart-btns">
+                    <button onClick={() => increaseQuantity(index)}>+</button>
+                    <button onClick={() => decreaseQuantity(index)}>-</button>
+                    <button className="remove-btn" onClick={() => removeItem(index)}>Supprimer</button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+            {/* 🚀 Bouton ajouté ici */}
+            <button className="order-now-btn" onClick={() => navigate("/Profile")} >Passer la commande
+</button>
+
+          </>
         )}
       </div>
 
-      {/* Pizzas fixes */}
+      {/* ------------------ Pizzas fixes ------------------ */}
       <div className="card-container">
         {specialities.map((item, index) => (
           <MenuCard
@@ -159,7 +172,7 @@ export default function Menu() {
         ))}
       </div>
 
-      {/* Boissons */}
+      {/* ------------------ Boissons ------------------ */}
       <h3 className="custom-title">🥤 Boissons</h3>
       <div className="card-container">
         {drinks.map((item, index) => (
@@ -171,7 +184,7 @@ export default function Menu() {
         ))}
       </div>
 
-      {/* Frites / Suppléments */}
+      {/* ------------------ Suppléments ------------------ */}
       <h3 className="custom-title">🍟 Suppléments</h3>
       <div className="card-container">
         {fries.map((item, index) => (
@@ -183,7 +196,7 @@ export default function Menu() {
         ))}
       </div>
 
-      {/* Pizza personnalisée */}
+      {/* ------------------ Pizza Personnalisée ------------------ */}
       <div className="custom-pizza">
         <h2 className="custom-title">🍕 Pizza Personnalisée</h2>
         <img
