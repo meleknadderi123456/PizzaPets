@@ -8,6 +8,7 @@ import UtilisateurAdmin from "./pages/UtilisateurAdmin";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminLogin from "./pages/AdminLogin";
 import ChangePassword from "./pages/ChangePassword"; // ✅ Import ajouté
+import PizzaManagement from "./components/PizzaManagement"; // ✅ Import ajouté pour pizzas
 
 import "./App.css";
 
@@ -29,8 +30,9 @@ function App() {
         <Route path="/utilisateur-admin" element={<UtilisateurAdmin />} />
         <Route path="/Admin-dashbord" element={<AdminDashboard />} />
         <Route path="/admin-login" element={<AdminLogin />} />
-        
 
+        {/* Gestion des pizzas */}
+        <Route path="/admin/pizzas" element={<PizzaManagement />} /> {/* ✅ Route ajoutée */}
       </Routes>
     </BrowserRouter>
   );

@@ -4,14 +4,14 @@ import axios from 'axios';
 export default function PizzaManagement() {
   const [pizzas, setPizzas] = useState([]);
   const [showForm, setShowForm] = useState(false);
-  const [editingPizza, setEditingPizza] = useState(null);
   const [formData, setFormData] = useState({
     nom: '',
-    description: '',
-    prix: '',
+    tailles: {}, // Exemple : { Mini: 5, Moyenne: 8, Familiale: 12 }
     ingredients: [],
     image: ''
   });
+
+  const taillesDisponibles = ['Mini', 'Moyenne', 'Familiale'];
 
   useEffect(() => {
     fetchPizzas();
@@ -26,73 +26,60 @@ export default function PizzaManagement() {
     }
   };
 
+  const handleTailleChange = (taille, value) => {
+    setFormData(prev => ({
+      ...prev,
+      tailles: {
+        ...prev.tailles,
+        [taille]: value
+      }
+    }));
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    // Vérifier que tous les prix sont remplis et valides
+    for (const taille of Object.keys(formData.tailles)) {
+      if (!formData.tailles[taille] || isNaN(parseFloat(formData.tailles[taille]))) {
+        alert(`Veuillez entrer un prix valide pour ${taille}`);
+        return;
+      }
+    }
+
     try {
       const token = localStorage.getItem('token');
-      
-      if (editingPizza) {
-        // Modification
-        await axios.put(
-          `http://localhost:5000/api/admin/pizzas/${editingPizza._id}`,
-          formData,
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
-      } else {
-        // Ajout
-        await axios.post(
-          'http://localhost:5000/api/admin/pizzas',
-          formData,
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
-      }
-      
+
+      // Préparer les données avec prix en nombre
+      const dataToSend = {
+        ...formData,
+        tailles: Object.fromEntries(
+          Object.entries(formData.tailles).map(([k, v]) => [k, parseFloat(v)])
+        )
+      };
+
+      await axios.post(
+        'http://localhost:5000/api/admin/pizzas',
+        dataToSend,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
       fetchPizzas();
       resetForm();
-      alert(editingPizza ? 'Pizza modifiée !' : 'Pizza ajoutée !');
+      alert('Pizza ajoutée !');
     } catch (error) {
       console.error('Erreur:', error);
-      alert('Erreur lors de l\'opération');
+      alert('Erreur lors de l\'ajout');
     }
-  };
-
-  const deletePizza = async (pizzaId) => {
-    if (window.confirm('Supprimer cette pizza ?')) {
-      try {
-        const token = localStorage.getItem('token');
-        await axios.delete(`http://localhost:5000/api/admin/pizzas/${pizzaId}`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        fetchPizzas();
-        alert('Pizza supprimée !');
-      } catch (error) {
-        console.error('Erreur:', error);
-        alert('Erreur lors de la suppression');
-      }
-    }
-  };
-
-  const editPizza = (pizza) => {
-    setEditingPizza(pizza);
-    setFormData({
-      nom: pizza.nom,
-      description: pizza.description,
-      prix: pizza.prix,
-      ingredients: pizza.ingredients,
-      image: pizza.image
-    });
-    setShowForm(true);
   };
 
   const resetForm = () => {
     setFormData({
       nom: '',
-      description: '',
-      prix: '',
+      tailles: {},
       ingredients: [],
       image: ''
     });
-    setEditingPizza(null);
     setShowForm(false);
   };
 
@@ -111,7 +98,7 @@ export default function PizzaManagement() {
       {showForm && (
         <div className="modal-overlay">
           <div className="modal-content">
-            <h3>{editingPizza ? 'Modifier' : 'Ajouter'} une Pizza</h3>
+            <h3>Ajouter une Pizza</h3>
             <form onSubmit={handleSubmit}>
               <input
                 type="text"
@@ -120,26 +107,31 @@ export default function PizzaManagement() {
                 onChange={(e) => setFormData({...formData, nom: e.target.value})}
                 required
               />
-              <textarea
-                placeholder="Description"
-                value={formData.description}
-                onChange={(e) => setFormData({...formData, description: e.target.value})}
-                required
-              />
-              <input
-                type="number"
-                placeholder="Prix"
-                step="0.01"
-                value={formData.prix}
-                onChange={(e) => setFormData({...formData, prix: e.target.value})}
-                required
-              />
+
+              <div>
+                <strong>Tailles et prix :</strong>
+                {taillesDisponibles.map(taille => (
+                  <div key={taille}>
+                    <label>{taille} :</label>
+                    <input
+                      type="number"
+                      placeholder={`Prix pour ${taille}`}
+                      step="0.01"
+                      value={formData.tailles[taille] || ''}
+                      onChange={(e) => handleTailleChange(taille, e.target.value)}
+                      required
+                    />
+                  </div>
+                ))}
+              </div>
+
               <input
                 type="text"
                 placeholder="URL de l'image"
                 value={formData.image}
                 onChange={(e) => setFormData({...formData, image: e.target.value})}
               />
+
               <input
                 type="text"
                 placeholder="Ingrédients (séparés par des virgules)"
@@ -150,14 +142,10 @@ export default function PizzaManagement() {
                 })}
                 required
               />
-              
+
               <div className="form-actions">
-                <button type="submit" className="btn-primary">
-                  {editingPizza ? 'Modifier' : 'Ajouter'}
-                </button>
-                <button type="button" onClick={resetForm} className="btn-secondary">
-                  Annuler
-                </button>
+                <button type="submit" className="btn-primary">Ajouter</button>
+                <button type="button" onClick={resetForm} className="btn-secondary">Annuler</button>
               </div>
             </form>
           </div>
@@ -170,19 +158,12 @@ export default function PizzaManagement() {
             <img src={pizza.image} alt={pizza.nom} />
             <div className="pizza-info">
               <h3>{pizza.nom}</h3>
-              <p>{pizza.description}</p>
+              {Object.keys(pizza.tailles || {}).map(taille => (
+                <div key={taille}>{taille} : {pizza.tailles[taille]} €</div>
+              ))}
               <div className="pizza-ingredients">
-                {pizza.ingredients.join(', ')}
+                <strong>Ingrédients :</strong> {pizza.ingredients.join(', ')}
               </div>
-              <div className="pizza-price">{pizza.prix} €</div>
-            </div>
-            <div className="pizza-actions">
-              <button onClick={() => editPizza(pizza)} className="btn-edit">
-                ✏️ Modifier
-              </button>
-              <button onClick={() => deletePizza(pizza._id)} className="btn-delete">
-                🗑️ Supprimer
-              </button>
             </div>
           </div>
         ))}
