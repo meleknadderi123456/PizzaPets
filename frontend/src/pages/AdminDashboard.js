@@ -5,9 +5,11 @@ import './AdminDashboard.css';
 // Importation des composants du tableau de bord
 import OrderManagement from '../components/OrderManagement.jsx';
 import PizzaManagement from '../components/PizzaManagement.jsx';
-import ComplaintManagement from '../components/ComplaintManagement.jsx';
 import UserManagement from '../components/UserManagement.jsx';
 import AdminProfile from '../components/AdminProfile.jsx';
+
+// 🔥 Nouveau composant pour afficher les réclamations
+import ReclamationsAdmin from '../components/ReclamationsAdmin.jsx';
 
 export default function AdminDashboard() {
   const [activeSection, setActiveSection] = useState('orders');
@@ -25,14 +27,19 @@ export default function AdminDashboard() {
     switch (activeSection) {
       case 'orders':
         return <OrderManagement />;
+
       case 'pizzas':
         return <PizzaManagement />;
-      case 'complaints':
-        return <ComplaintManagement />;
+
+      case 'complaints':     // Réclamations
+        return <ReclamationsAdmin />;
+
       case 'users':
         return <UserManagement />;
+
       case 'profile':
         return <AdminProfile />;
+
       default:
         return <OrderManagement />;
     }
@@ -40,6 +47,7 @@ export default function AdminDashboard() {
 
   return (
     <div className="admin-dashboard">
+
       {/* Barre latérale */}
       <div className="admin-sidebar">
         <div className="sidebar-header">
@@ -104,7 +112,9 @@ export default function AdminDashboard() {
           </div>
         </header>
 
-        <main className="admin-main">{renderSection()}</main>
+        <main className="admin-main">
+          {renderSection()}
+        </main>
       </div>
     </div>
   );

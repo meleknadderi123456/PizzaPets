@@ -14,6 +14,7 @@ import ChangePassword from "./pages/ChangePassword";
 import PizzaManagement from "./components/PizzaManagement";
 
 import Reclamation from "./pages/Reclamation";  // Page Réclamation
+import AdminReclamations from "./pages/AdminReclamations"; // ⭐ Ajout
 
 import "./App.css";
 
@@ -40,6 +41,9 @@ function App() {
         <Route path="/Admin-dashbord" element={<AdminDashboard />} />
         <Route path="/admin-login" element={<AdminLogin />} />
 
+        {/* Page Admin Réclamations ⭐ Ajout */}
+        <Route path="/admin/reclamations" element={<AdminReclamations />} />
+
         {/* Gestion des pizzas */}
         <Route path="/admin/pizzas" element={<PizzaManagement />} />
 
@@ -49,3 +53,4 @@ function App() {
 }
 
 export default App;
+

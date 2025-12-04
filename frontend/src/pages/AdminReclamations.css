@@ -1,0 +1,46 @@
+.admin-rec-container {
+  padding: 20px;
+}
+
+.admin-title {
+  text-align: center;
+  font-size: 28px;
+  color: orange;
+  margin-bottom: 20px;
+}
+
+.admin-rec-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.rec-card {
+  background: #1f1f1f;
+  color: white;
+  padding: 20px;
+  border-radius: 10px;
+  border-left: 5px solid orange;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+}
+
+.btn-delete {
+  margin-top: 10px;
+  background: red;
+  padding: 8px 12px;
+  border: none;
+  color: white;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.btn-delete:hover {
+  background: #b30000;
+}
+
+.empty-text {
+  text-align: center;
+  margin-top: 40px;
+  color: #888;
+  font-size: 18px;
+}

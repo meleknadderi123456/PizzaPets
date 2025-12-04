@@ -76,4 +76,3 @@ function Reclamation() {
 }
 
 export default Reclamation;
-

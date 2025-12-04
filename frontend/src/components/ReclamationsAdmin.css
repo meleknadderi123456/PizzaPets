@@ -1,0 +1,67 @@
+/* Container */
+.complaints-container {
+  padding: 30px;
+  background: #111;
+  color: white;
+  min-height: 100vh;
+}
+
+.complaints-title {
+  font-size: 30px;
+  font-weight: 700;
+  margin-bottom: 25px;
+}
+
+/* Empty message */
+.empty {
+  color: #aaa;
+  font-size: 18px;
+}
+
+/* TABLE WRAPPER */
+.table-wrapper {
+  background: #1a1a1a;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  overflow-x: auto;
+}
+
+/* TABLE */
+.styled-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 16px;
+  background: #222;
+}
+
+.styled-table thead tr {
+  background-color: #ff8800;
+  color: #fff;
+  text-align: left;
+  font-weight: bold;
+}
+
+.styled-table th,
+.styled-table td {
+  padding: 14px 18px;
+}
+
+.styled-table tbody tr {
+  border-bottom: 1px solid #333;
+}
+
+.styled-table tbody tr:nth-of-type(even) {
+  background-color: #242424;
+}
+
+.styled-table tbody tr:hover {
+  background-color: #333;
+  transition: 0.2s;
+}
+
+/* Commentaire colonne longue */
+.styled-table td:nth-child(4) {
+  max-width: 300px;
+  word-wrap: break-word;
+}

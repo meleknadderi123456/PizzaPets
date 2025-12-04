@@ -5,7 +5,7 @@ const connectDB = require("./config/db");
 
 const authRoutes = require("./routes/authRoutes");
 const adminRoutes = require("./routes/adminRoutes");
-const reclamationRoutes = require("./routes/reclamationRoutes");  // ⭐ AJOUT SEUL
+const reclamationRoutes = require("./routes/reclamationRoutes"); 
 
 const app = express();
 
@@ -23,7 +23,7 @@ connectDB();
 // Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
-app.use("/api/reclamations", reclamationRoutes);  // ⭐ AJOUT SEUL
+app.use("/api/reclamations", reclamationRoutes);  
 
 // Test serveur
 app.get("/", (req, res) => res.send("API en fonctionnement !"));
