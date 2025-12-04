@@ -7,55 +7,41 @@ import "./Login.css";
 export default function Login() {
   const [formData, setFormData] = useState({
     email: "",
-    mot_de_passe: ""
+    mot_de_passe: "",
   });
 
   const navigate = useNavigate();
 
-  // Gestion générique des champs
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  // Soumission du formulaire
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     try {
-      const res = await axios.post("http://localhost:5000/api/auth/login", formData);
+      const res = await axios.post(
+        "http://localhost:5000/api/auth/login",
+        formData
+      );
 
-      // 🔥 SweetAlert Success – Pas de localhost
       Swal.fire({
-        title: "Connexion réussie",
-        html: "<b>Bienvenue 👋</b>",
+        title: "Connexion réussie ✔",
         icon: "success",
-        timer: 1800,
+        timer: 1500,
         showConfirmButton: false,
-        background: "#fff",
-        iconColor: "#28a745",
-        toast: true,
-        position: "top-end",
       });
 
       localStorage.setItem("token", res.data.token);
       localStorage.setItem("user", JSON.stringify(res.data.user));
 
       navigate("/profile");
-
-    } catch {
-      // ❌ SweetAlert Error
+    } catch (err) {
       Swal.fire({
         title: "Erreur",
-        html: `
-          <div style='font-size:16px;'>
-            Email ou mot de passe incorrect ❌
-          </div>
-        `,
+        text: err.response?.data?.message || "Email ou mot de passe incorrect",
         icon: "error",
-        confirmButtonText: "OK",
-        confirmButtonColor: "#d33",
-        background: "#fff"
       });
     }
   };
@@ -65,48 +51,33 @@ export default function Login() {
       <div className="login-container">
         <div className="login-header">
           <h2>Connexion</h2>
-          <p>Accédez à votre compte</p>
         </div>
 
         <form className="login-form" onSubmit={handleSubmit}>
-          
-          <div className="form-group">
-            <label>Email</label>
-            <input
-              type="email"
-              name="email"
-              placeholder="Votre email"
-              value={formData.email}
-              onChange={handleChange}
-              className="form-input"
-              required
-            />
-          </div>
+          <label>Email</label>
+          <input
+            type="email"
+            name="email"
+            required
+            className="form-input"
+            onChange={handleChange}
+          />
 
-          <div className="form-group">
-            <label>Mot de passe</label>
-            <input
-              type="password"
-              name="mot_de_passe"
-              placeholder="Votre mot de passe"
-              value={formData.mot_de_passe}
-              onChange={handleChange}
-              className="form-input"
-              required
-            />
-          </div>
+          <label>Mot de passe</label>
+          <input
+            type="password"
+            name="mot_de_passe"
+            required
+            className="form-input"
+            onChange={handleChange}
+          />
 
-          <button type="submit" className="login-button">
-            Se connecter
-          </button>
+          <button className="login-button">Se connecter</button>
         </form>
 
         <div className="login-footer">
           <p>
-            Pas encore de compte ?{" "}
-            <Link to="/register" className="login-link">
-              Créer un compte
-            </Link>
+            Pas de compte ? <Link to="/register">Créer un compte</Link>
           </p>
         </div>
       </div>

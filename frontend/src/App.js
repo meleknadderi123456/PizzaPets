@@ -1,14 +1,19 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+
 import Menu from "./components/Menu";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Profile from "./pages/Profile";
 import Accueil from "./pages/Accueil";
-import UtilisateurAdmin from "./pages/UtilisateurAdmin"; 
+
+import UtilisateurAdmin from "./pages/UtilisateurAdmin";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminLogin from "./pages/AdminLogin";
-import ChangePassword from "./pages/ChangePassword"; // ✅ Import ajouté
-import PizzaManagement from "./components/PizzaManagement"; // ✅ Import ajouté pour pizzas
+
+import ChangePassword from "./pages/ChangePassword"; 
+import PizzaManagement from "./components/PizzaManagement";
+
+import Reclamation from "./pages/Reclamation";  // Page Réclamation
 
 import "./App.css";
 
@@ -16,23 +21,28 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Pages utilisateur */}
+
+        {/* -------------------- Pages utilisateur -------------------- */}
         <Route path="/" element={<Accueil />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/menu" element={<Menu />} />
 
-        {/* Page changement mot de passe */}
-        <Route path="/change-password" element={<ChangePassword />} /> {/* ✅ Route ajoutée */}
+        {/* Changement de mot de passe */}
+        <Route path="/change-password" element={<ChangePassword />} />
 
-        {/* Admin */}
+        {/* Page Réclamation */}
+        <Route path="/reclamation" element={<Reclamation />} />
+
+        {/* -------------------- Admin -------------------- */}
         <Route path="/utilisateur-admin" element={<UtilisateurAdmin />} />
         <Route path="/Admin-dashbord" element={<AdminDashboard />} />
         <Route path="/admin-login" element={<AdminLogin />} />
 
         {/* Gestion des pizzas */}
-        <Route path="/admin/pizzas" element={<PizzaManagement />} /> {/* ✅ Route ajoutée */}
+        <Route path="/admin/pizzas" element={<PizzaManagement />} />
+
       </Routes>
     </BrowserRouter>
   );

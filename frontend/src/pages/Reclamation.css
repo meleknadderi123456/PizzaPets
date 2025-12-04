@@ -1,0 +1,118 @@
+/* ========= IMPORTATION DE LA POLICE (Poppins) ========= */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+/* ========= APPLICATION GLOBALE DE LA POLICE ========= */
+* {
+  font-family: "Poppins", sans-serif !important;
+  letter-spacing: 0.3px;
+}
+
+/* ===== PAGE BACKGROUND ===== */
+.reclam-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  padding: 20px;
+  background: radial-gradient(circle at top, #1a1a1a, #0d0d0d);
+  animation: fadeIn 0.8s ease-out;
+}
+
+/* ===== CARD ===== */
+.reclam-card {
+  width: 480px;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  border-radius: 20px;
+  padding: 2.8rem;
+  border: 1px solid rgba(255, 153, 0, 0.35);
+  box-shadow: 0 0 25px rgba(255, 140, 0, 0.3);
+  animation: slideUp 0.7s ease-out;
+}
+
+/* ===== TITRES ===== */
+.reclam-title {
+  color: #ffa31a;
+  font-size: 1.9rem;
+  font-weight: 700;
+  margin-bottom: 15px;
+  text-shadow: 0 0 10px #ff9900;
+}
+
+.reclam-subtitle {
+  color: #cccccc;
+  margin-bottom: 25px;
+  line-height: 1.5;
+  font-size: 0.95rem;
+  opacity: 0.9;
+}
+
+/* ===== LABEL ===== */
+.reclam-label {
+  color: #ffb84d;         /* Jolie couleur dorée/orange premium */
+  font-weight: 600;       /* Gras chic */
+  font-size: 1rem;        /* Taille moderne */
+  margin-bottom: 8px;
+  display: block;
+  text-transform: capitalize; /* Majuscule élégante du début du mot */
+  letter-spacing: 0.5px;  /* Espace entre lettres = plus premium */
+}
+
+/* ===== INPUT STYLÉ ===== */
+.reclam-input,
+.reclam-textarea {
+  width: 100%;
+  padding: 12px 15px;
+  margin-bottom: 22px;
+  border-radius: 12px;
+  font-size: 1rem;
+  border: 1px solid transparent;
+  background: rgba(30, 30, 30, 0.9);
+  color: #fff;
+  outline: none;
+  transition: 0.25s ease-in-out;
+}
+
+.reclam-input:focus,
+.reclam-textarea:focus {
+  border-color: #ff9900;
+  box-shadow: 0 0 12px rgba(255, 153, 0, 0.6);
+}
+
+/* ===== BUTTON ===== */
+.reclam-button {
+  width: 100%;
+  padding: 15px;
+  background: linear-gradient(135deg, #ff9900, #ff7700);
+  border: none;
+  outline: none;
+  border-radius: 12px;
+  color: black;
+  font-size: 1.2rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.25s ease-in-out;
+  box-shadow: 0 0 10px rgba(255, 140, 0, 0.5);
+}
+
+.reclam-button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 18px rgba(255, 153, 0, 0.8);
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
