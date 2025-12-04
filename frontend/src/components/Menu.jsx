@@ -1,13 +1,22 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./Menu.css";
 import MenuCard from "./MenuCard";
+import axios from "axios";
 import { useNavigate } from "react-router-dom";
-
 
 export default function Menu() {
   const [cart, setCart] = useState([]);
   const navigate = useNavigate();
 
+  // 🔥 NOUVEAU : pizzas dynamiques depuis le backend
+  const [dynamicPizzas, setDynamicPizzas] = useState([]);
+
+  useEffect(() => {
+    axios
+      .get("http://localhost:5000/api/pizzas")
+      .then((res) => setDynamicPizzas(res.data))
+      .catch((err) => console.error("Erreur chargement pizzas:", err));
+  }, []);
 
   const addToCart = (item) => {
     const index = cart.findIndex(
@@ -46,7 +55,7 @@ export default function Menu() {
     setCart(newCart);
   };
 
-  // ------------------ Pizzas fixes -------------------
+  // ------------------ Pizzas FIXES -------------------
   const specialities = [
     {
       img: "/picture/pizza thon.webp",
@@ -123,11 +132,14 @@ export default function Menu() {
 
   return (
     <section id="menu" className="speciality">
-      <h2 className="section-title">Nos <span>Menu</span></h2>
+      <h2 className="section-title">
+        Nos <span>Menu</span>
+      </h2>
 
-      {/* 🔥 PANIER FIXE EN HAUT À DROITE */}
+      {/* 🔥 PANIER */}
       <div className="cart-sidebar">
         <h2>🛒 Panier</h2>
+
         {cart.length === 0 ? (
           <p>Votre panier est vide.</p>
         ) : (
@@ -142,21 +154,47 @@ export default function Menu() {
                   <div className="cart-btns">
                     <button onClick={() => increaseQuantity(index)}>+</button>
                     <button onClick={() => decreaseQuantity(index)}>-</button>
-                    <button className="remove-btn" onClick={() => removeItem(index)}>Supprimer</button>
+                    <button className="remove-btn" onClick={() => removeItem(index)}>
+                      Supprimer
+                    </button>
                   </div>
                 </li>
               ))}
             </ul>
 
-            {/* 🚀 Bouton ajouté ici */}
-            <button className="order-now-btn" onClick={() => navigate("/Profile")} >Passer la commande
-</button>
-
+            <button className="order-now-btn" onClick={() => navigate("/Profile")}>
+              Passer la commande
+            </button>
           </>
         )}
       </div>
 
+      {/* ------------------ PIZZAS DE L’ADMIN ------------------ */}
+      <h3 className="custom-title">🔥 Pizzas du Chef</h3>
+      <div className="card-container">
+        {dynamicPizzas.map((pizza, index) => (
+          <MenuCard
+            key={index}
+            img={pizza.image}
+            title={pizza.nom}
+            desc={pizza.ingredients.join(", ")}
+            sizes={Object.keys(pizza.tailles || {}).map((taille) => ({
+              label: taille,
+              price: pizza.tailles[taille],
+            }))}
+            onAddToCart={(size) =>
+              addToCart({
+                name: pizza.nom,
+                size: size.label,
+                price: size.price,
+              })
+            }
+          />
+        ))}
+      </div>
+
       {/* ------------------ Pizzas fixes ------------------ */}
+      <h3 className="custom-title">🍕 Nos Pizzas Classiques</h3>
       <div className="card-container">
         {specialities.map((item, index) => (
           <MenuCard
@@ -166,7 +204,11 @@ export default function Menu() {
             desc={item.desc}
             sizes={item.sizes}
             onAddToCart={(size) =>
-              addToCart({ name: item.title, size: size.label, price: size.price })
+              addToCart({
+                name: item.title,
+                size: size.label,
+                price: size.price,
+              })
             }
           />
         ))}
@@ -179,32 +221,42 @@ export default function Menu() {
           <div key={index} className="card drinks-fries">
             <h3>{item.name}</h3>
             <p>{item.price} dt</p>
-            <button className="order-btn" onClick={() => addToCart({ ...item, quantity: 1 })}>Ajouter au panier</button>
+            <button className="order-btn" onClick={() => addToCart({ ...item, quantity: 1 })}>
+              Ajouter au panier
+            </button>
           </div>
         ))}
       </div>
 
-      {/* ------------------ Suppléments ------------------ */}
+      {/* ------------------ Frites/Suppléments ------------------ */}
       <h3 className="custom-title">🍟 Suppléments</h3>
       <div className="card-container">
         {fries.map((item, index) => (
           <div key={index} className="card drinks-fries">
             <h3>{item.name}</h3>
             <p>{item.price} dt</p>
-            <button className="order-btn" onClick={() => addToCart({ ...item, quantity: 1 })}>Ajouter au panier</button>
+            <button className="order-btn" onClick={() => addToCart({ ...item, quantity: 1 })}>
+              Ajouter au panier
+            </button>
           </div>
         ))}
       </div>
 
-      {/* ------------------ Pizza Personnalisée ------------------ */}
+      {/* ------------------ Pizza personnalisée ------------------ */}
       <div className="custom-pizza">
         <h2 className="custom-title">🍕 Pizza Personnalisée</h2>
+
         <img
           src="/picture/pizza-personnalisee.jpg"
           alt="Pizza Personnalisée"
-          style={{ width: "250px", height: "150px", objectFit: "cover", borderRadius: "10px", marginBottom: "15px" }}
+          style={{
+            width: "250px",
+            height: "150px",
+            objectFit: "cover",
+            borderRadius: "10px",
+            marginBottom: "15px",
+          }}
         />
-        <p>Choisissez vos ingrédients et votre taille.</p>
 
         <h3>📏 Choisir une taille</h3>
         <div className="taille-options">
@@ -236,9 +288,21 @@ export default function Menu() {
           ))}
         </div>
 
-        <h3 className="total-price">💰 Prix total : <span>{total.toFixed(2)} dt</span></h3>
+        <h3 className="total-price">
+          💰 Prix total : <span>{total.toFixed(2)} dt</span>
+        </h3>
 
-        <button className="order-btn" onClick={() => addToCart({ name: "Pizza personnalisée", size: selectedTaille, price: total, quantity: 1 })}>
+        <button
+          className="order-btn"
+          onClick={() =>
+            addToCart({
+              name: "Pizza personnalisée",
+              size: selectedTaille,
+              price: total,
+              quantity: 1,
+            })
+          }
+        >
           Ajouter au panier
         </button>
       </div>

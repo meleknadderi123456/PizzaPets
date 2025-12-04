@@ -1,24 +1,25 @@
 const express = require('express');
 const router = express.Router();
-const authAdmin = require('../middleware/authAdmin'); // pour sécuriser l'ajout
+const authAdmin = require('../middleware/authAdmin'); // sécurisation admin
 
-// Simuler une "base de données" en mémoire
+// "Base de données" en mémoire
 let pizzas = [];
 
-// Ajouter une pizza
+// ➤ Ajouter une pizza (adapté à ton Menu.jsx)
 router.post('/admin/pizzas', authAdmin, (req, res) => {
-  const { nom, tailles, ingredients, image } = req.body;
+  const { nom, description, prix, image } = req.body;
 
-  if (!nom || !tailles || !ingredients) {
-    return res.status(400).json({ message: 'Données manquantes' });
+  // Vérification des champs obligatoires
+  if (!nom || !description || !prix) {
+    return res.status(400).json({ message: "Données manquantes" });
   }
 
   const newPizza = {
     _id: Date.now().toString(),
     nom,
-    tailles,
-    ingredients,
-    image
+    description,
+    prix,
+    image: image || "" // image facultative
   };
 
   pizzas.push(newPizza);
@@ -26,7 +27,7 @@ router.post('/admin/pizzas', authAdmin, (req, res) => {
   res.status(201).json(newPizza);
 });
 
-// Récupérer toutes les pizzas
+// ➤ Récupérer toutes les pizzas
 router.get('/pizzas', (req, res) => {
   res.json(pizzas);
 });
