@@ -6,6 +6,7 @@ const bcrypt = require("bcryptjs");
 const Admin = require("../models/Admin");
 const authAdmin = require("../middleware/authAdmin");
 
+
 const JWT_SECRET = process.env.JWT_SECRET || "Admin123";
 
 
