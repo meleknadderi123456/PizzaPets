@@ -7,6 +7,9 @@ const authRoutes = require("./routes/authRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const reclamationRoutes = require("./routes/reclamationRoutes");
 const pizzasRoutes = require("./routes/pizzaRoutes");
+const CommandeRoutes = require("./routes/commandeRoutes")
+
+
 
 const app = express();
 
@@ -20,7 +23,9 @@ connectDB();
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/reclamations", reclamationRoutes);
-app.use("/api", pizzasRoutes);  // ⭐ IMPORTANT : /api/pizzas + /api/admin/pizzas
+app.use("/api", pizzasRoutes); 
+app.use("/api/commandes", CommandeRoutes);
+
 
 app.get("/", (req, res) => res.send("API en fonctionnement !"));
 

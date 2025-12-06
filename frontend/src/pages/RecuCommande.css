@@ -1,0 +1,142 @@
+/* ========= IMPORT POLICE ========= */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+/* ========= GLOBAL ========= */
+* {
+  font-family: "Poppins", sans-serif;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* ===== PAGE RECU ===== */
+.recu-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #f7f7f7;
+  min-height: 100vh;
+  padding: 40px 20px;
+}
+
+/* ===== CARD PRINCIPALE ===== */
+.recu-container > div {
+  background: #fff;
+  width: 100%;
+  max-width: 500px;
+  border-radius: 15px;
+  padding: 30px 25px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+  border-top: 5px solid #ff9900;
+  animation: slideUp 0.5s ease-out;
+}
+
+/* ===== TITRES ===== */
+.recu-container h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #ff7700;
+  margin-bottom: 15px;
+  text-align: center;
+}
+
+.recu-container h2 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #111; /* très foncé */
+  margin-top: 25px;
+  margin-bottom: 10px;
+}
+
+/* ===== INFORMATIONS CLIENT ===== */
+.client-info p {
+  font-size: 1.05rem;
+  margin-bottom: 10px;
+  font-weight: 600;      /* GRAS */
+  color: #111 !important; /* très foncé */
+}
+
+/* ===== PANIER ITEMS ===== */
+.recu-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 18px;
+  margin-bottom: 10px;
+  background: #eeeeee;        /* gris plus foncé pour meilleure lecture */
+  border-radius: 10px;
+  font-size: 1.05rem;
+  font-weight: 600;           /* GRAS */
+  color: #111 !important;     /* très foncé */
+  border: 1px solid #d0d0d0;
+}
+
+.recu-item span {
+  font-weight: 700;           /* encore plus gras */
+  color: #000 !important;
+}
+
+/* ===== TOTAL ===== */
+.total {
+  margin-top: 20px;
+  font-size: 1.4rem;
+  font-weight: 700;
+  text-align: right;
+  color: #000;
+}
+
+/* ===== MESSAGE ===== */
+.recu-container p.message {
+  margin-top: 25px;
+  font-size: 1rem;
+  text-align: center;
+  color: #444;
+}
+
+/* ===== BOUTON PDF ===== */
+.reclam-button {
+  margin-top: 25px;
+  width: 100%;
+  padding: 14px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(135deg, #ff9900, #ff7700);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.3s ease-in-out;
+}
+
+.reclam-button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 20px rgba(255, 136, 0, 0.5);
+}
+
+/* ===== ANIMATION ===== */
+@keyframes slideUp {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.Merci
+{
+    
+  font-size: 1.05rem;
+  margin-bottom: 10px;
+  font-weight: 600;      /* GRAS */
+  color: #111 !important; /* très foncé */
+}
+
+.ID{
+    
+  font-size: 1.05rem;
+  margin-bottom: 10px;
+  font-weight: 600;      /* GRAS */
+  color: #111 !important; /* très foncé */
+}

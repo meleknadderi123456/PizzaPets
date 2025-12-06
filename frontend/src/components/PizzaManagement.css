@@ -1,0 +1,110 @@
+/* ----------------------------- */
+/*         GLOBAL CONTAINER      */
+/* ----------------------------- */
+.pizza-management {
+  max-width: 750px;
+  margin: 40px auto;
+  padding: 25px;
+  background: #fff7ef;
+  border-radius: 18px;
+  border: 1px solid #ff8f3f;
+  box-shadow: 0 6px 20px rgba(255, 120, 0, 0.25);
+  font-family: "Inter", sans-serif;
+}
+
+/* TITRE */
+.pizza-management h2 {
+  text-align: center;
+  font-size: 28px;
+  font-weight: 700;
+  color: #cc5c00;
+  margin-bottom: 25px;
+}
+
+/* ----------------------------- */
+/*       FORMULAIRE STYLES       */
+/* ----------------------------- */
+.pizza-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.pizza-form input {
+  padding: 12px 15px;
+  border: 1px solid #ffa45c;
+  border-radius: 10px;
+  font-size: 15px;
+  background: #fff;
+  transition: 0.25s;
+}
+
+.pizza-form input:focus {
+  border-color: #ff7a00;
+  box-shadow: 0 0 8px rgba(255, 120, 0, 0.25);
+  outline: none;
+}
+
+/* Sous-titre */
+.pizza-form h4 {
+  margin-top: 10px;
+  font-size: 18px;
+  color: #cc5c00;
+}
+
+/* Bouton */
+.pizza-form button {
+  background: #ff7a00;
+  color: white;
+  padding: 12px;
+  border-radius: 12px;
+  border: none;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.pizza-form button:hover {
+  background: #e96a00;
+  transform: scale(1.05);
+}
+
+/* ----------------------------- */
+/*       LISTE DES PIZZAS        */
+/* ----------------------------- */
+.pizza-list {
+  margin-top: 35px;
+}
+
+.pizza-list h3 {
+  text-align: center;
+  color: #cc5c00;
+  margin-bottom: 12px;
+}
+
+.pizza-list ul {
+  background: #815e31;
+  padding: 18px;
+  border-radius: 12px;
+  border: 1px solid #ffb87d;
+}
+
+.pizza-list li {
+  padding: 10px;
+  border-bottom: 1px solid #020101;
+  color: #7a3b00;
+}
+
+.pizza-list li:last-child {
+  border-bottom: none;
+}
+
+/* ----------------------------- */
+/*          RESPONSIVE           */
+/* ----------------------------- */
+@media (max-width: 600px) {
+  .pizza-management {
+    padding: 15px;
+  }
+}

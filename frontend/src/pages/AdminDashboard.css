@@ -152,10 +152,12 @@
   background: #dc3545;
   color: white;
   border: none;
-  padding: 0.5rem 1rem;
+  padding: 0.25rem 0.5rem; /* réduit le padding */
+  font-size: 0.85rem;       /* réduit légèrement la taille du texte */
   border-radius: 4px;
   cursor: pointer;
 }
+
 
 .btn-warning {
   background: #ffc107;
@@ -327,4 +329,6 @@
   .pizzas-grid {
     grid-template-columns: 1fr;
   }
+
+  
 }
