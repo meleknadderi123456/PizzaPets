@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { jsPDF } from "jspdf";
 import html2canvas from "html2canvas";
@@ -9,7 +9,14 @@ export default function RecuCommande() {
   const { id } = useParams();
   const [commande, setCommande] = useState(null);
   const recuRef = useRef(); // référence pour le PDF
+  const navigate = useNavigate();
 
+  // Fonction pour revenir à la page précédente
+  const goBack = () => {
+    navigate(-1);
+  };
+
+  // Charger la commande depuis le backend
   useEffect(() => {
     const loadCommande = async () => {
       try {
@@ -22,6 +29,7 @@ export default function RecuCommande() {
     loadCommande();
   }, [id]);
 
+  // Générer le PDF du reçu
   const downloadPDF = async () => {
     if (!recuRef.current) return;
 
@@ -40,31 +48,40 @@ export default function RecuCommande() {
   if (!commande) return <h2>Chargement du reçu...</h2>;
 
   return (
-    <div className="recu-container" ref={recuRef}>
-      <h1>📄 Reçu de Commande</h1>
+    <div className="recu-wrapper">
+      {/* Bouton retour */}
+      <button className="btn-back" onClick={goBack}>
+        ← Retour
+      </button>
 
-      <h3 className="ID">ID Commande : {commande._id}</h3>
+      {/* Contenu du reçu */}
+      <div className="recu-container" ref={recuRef}>
+        <h1>📄 Reçu de Commande</h1>
 
-      <h2>👤 Informations Client</h2>
-      <div className="client-info">
-        <p>Nom : {commande.nom}</p>
-        <p>Prénom : {commande.prenom}</p>
-        <p>Téléphone : {commande.telephone}</p>
-        <p>Adresse : {commande.adresse}</p>
+        <h3 className="ID">ID Commande : {commande._id}</h3>
+
+        <h2>👤 Informations Client</h2>
+        <div className="client-info">
+          <p>Nom : {commande.nom}</p>
+          <p>Prénom : {commande.prenom}</p>
+          <p>Téléphone : {commande.telephone}</p>
+          <p>Adresse : {commande.adresse}</p>
+        </div>
+
+        <h2>🛒 Détails du Panier</h2>
+        {commande.panier.map((item, i) => (
+          <div key={i} className="recu-item">
+            <p>
+              {item.name} {item.size ? `(${item.size})` : ""} — {item.price} dt × {item.quantity}
+            </p>
+          </div>
+        ))}
+
+        <h1>Total : {commande.total.toFixed(2)} dt</h1>
+        <p className="Merci">Merci pour votre commande ! 🍕</p>
       </div>
 
-      <h2>🛒 Détails du Panier</h2>
-      {commande.panier.map((item, i) => (
-        <div key={i} className="recu-item">
-          <p>
-            {item.name} {item.size ? `(${item.size})` : ""} — {item.price} dt × {item.quantity}
-          </p>
-        </div>
-      ))}
-
-      <h1>Total : {commande.total.toFixed(2)} dt</h1>
-      <p className="Merci">Merci pour votre commande ! 🍕</p>
-
+      {/* Bouton télécharger PDF */}
       <button className="reclam-button" onClick={downloadPDF}>
         📥 Télécharger le reçu
       </button>

@@ -14,11 +14,12 @@ import ChangePassword from "./pages/ChangePassword";
 import PizzaManagement from "./components/PizzaManagement";
 
 import Reclamation from "./pages/Reclamation";  // Page Réclamation
+import OrderManagement from "./components/OrderManagement";
+import RecuCommande from "./pages/RecuCommande"; // si ce n'est pas déjà fait
 
 
 import "./App.css";
 import PassCommande from "./pages/PassCommande";
-import RecuCommande from "./pages/RecuCommande";
 
 function App() {
   return (
@@ -32,7 +33,6 @@ function App() {
         <Route path="/profile" element={<Profile />} />
         <Route path="/menu" element={<Menu />} />
         <Route path="/Pass_commande" element={<PassCommande />} />
-        <Route path="/recu/:id" element={<RecuCommande />} />
 
         {/* Changement de mot de passe */}
         <Route path="/change-password" element={<ChangePassword />} />
@@ -47,6 +47,8 @@ function App() {
 
         {/* Gestion des pizzas */}
         <Route path="/admin/pizzas" element={<PizzaManagement />} />
+        <Route path="/admin/commandes" element={<OrderManagement />} />
+        <Route path="/recu/:id" element={<RecuCommande />} />
 
       </Routes>
     </BrowserRouter>

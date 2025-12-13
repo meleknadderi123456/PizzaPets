@@ -2,6 +2,17 @@ const express = require("express");
 const router = express.Router();
 const Commande = require("../models/Commande");
 
+// ➤ Obtenir toutes les commandes
+router.get("/", async (req, res) => {
+  try {
+    const commandes = await Commande.find(); // récupère toutes les commandes
+    res.json(commandes);
+  } catch (err) {
+    console.error("Erreur backend:", err);
+    res.status(500).json({ message: "Erreur serveur" });
+  }
+});
+
 // ➤ Créer une commande
 router.post("/", async (req, res) => {
   try {
@@ -44,6 +55,47 @@ router.get("/:id", async (req, res) => {
 
     res.json(commande);
   } catch (err) {
+    res.status(500).json({ message: "Erreur serveur" });
+  }
+});
+
+// ➤ Modifier une commande par ID
+router.put("/:id", async (req, res) => {
+  try {
+    const { nom, prenom, telephone, adresse } = req.body;
+
+    const updatedCommande = await Commande.findByIdAndUpdate(
+      req.params.id,
+      { nom, prenom, telephone, adresse },
+      { new: true } // retourne la commande mise à jour
+    );
+
+    if (!updatedCommande) {
+      return res.status(404).json({ message: "Commande introuvable" });
+    }
+
+    res.json({
+      message: "Commande modifiée avec succès",
+      commande: updatedCommande
+    });
+  } catch (err) {
+    console.error("Erreur modification :", err);
+    res.status(500).json({ message: "Erreur serveur" });
+  }
+});
+
+// ➤ Supprimer une commande par ID
+router.delete("/:id", async (req, res) => {
+  try {
+    const deletedCommande = await Commande.findByIdAndDelete(req.params.id);
+
+    if (!deletedCommande) {
+      return res.status(404).json({ message: "Commande introuvable" });
+    }
+
+    res.json({ message: "Commande supprimée avec succès" });
+  } catch (err) {
+    console.error("Erreur suppression :", err);
     res.status(500).json({ message: "Erreur serveur" });
   }
 });

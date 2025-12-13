@@ -1,92 +1,131 @@
-import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+import Swal from "sweetalert2"; // <-- import SweetAlert2
 
-export default function OrderManagement() {
-  const [orders, setOrders] = useState([]);
-  const [loading, setLoading] = useState(true);
+export default function CommandesAdmin() {
+  const [commandes, setCommandes] = useState([]);
+  const [editingCommande, setEditingCommande] = useState(null);
+  const [formData, setFormData] = useState({
+    nom: "",
+    prenom: "",
+    telephone: "",
+    adresse: "",
+  });
+
+  // ⚡ Charger toutes les commandes
+  const loadCommandes = async () => {
+    try {
+      const res = await axios.get("http://localhost:5000/api/commandes");
+      setCommandes(res.data);
+    } catch (err) {
+      console.error("Erreur chargement commandes :", err);
+    }
+  };
 
   useEffect(() => {
-    fetchOrders();
+    loadCommandes();
   }, []);
 
-  const fetchOrders = async () => {
-    try {
-      const token = localStorage.getItem('token');
-      const res = await axios.get('http://localhost:5000/api/admin/orders', {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      setOrders(res.data);
-    } catch (error) {
-      console.error('Erreur:', error);
-    } finally {
-      setLoading(false);
+  // ⚡ Supprimer une commande avec SweetAlert2
+  const deleteCommande = async (id) => {
+    const result = await Swal.fire({
+      title: 'Êtes-vous sûr ?',
+      text: "Vous ne pourrez pas revenir en arrière !",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: 'Oui, supprimer !',
+      cancelButtonText: 'Annuler'
+    });
+
+    if (result.isConfirmed) {
+      try {
+        await axios.delete(`http://localhost:5000/api/commandes/${id}`);
+        setCommandes(commandes.filter((c) => c._id !== id));
+        Swal.fire(
+          'Supprimé !',
+          'La commande a été supprimée.',
+          'success'
+        );
+      } catch (err) {
+        console.error("Erreur suppression :", err);
+        Swal.fire(
+          'Erreur !',
+          'Impossible de supprimer la commande.',
+          'error'
+        );
+      }
     }
   };
 
-  const updateOrderStatus = async (orderId, newStatus) => {
-    try {
-      const token = localStorage.getItem('token');
-      await axios.put(
-        `http://localhost:5000/api/admin/orders/${orderId}`,
-        { status: newStatus },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      fetchOrders(); // Recharger les commandes
-      alert('Statut mis à jour !');
-    } catch (error) {
-      console.error('Erreur:', error);
-      alert('Erreur lors de la mise à jour');
-    }
+  // ⚡ Modifier une commande
+  const startEdit = (commande) => {
+    setEditingCommande(commande._id);
+    setFormData({
+      nom: commande.nom,
+      prenom: commande.prenom,
+      telephone: commande.telephone,
+      adresse: commande.adresse,
+    });
   };
 
-  if (loading) return <div className="loading">Chargement...</div>;
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const saveEdit = async () => {
+    try {
+      await axios.put(`http://localhost:5000/api/commandes/${editingCommande}`, formData);
+      setEditingCommande(null);
+      loadCommandes();
+      Swal.fire('Modifié !', 'La commande a été mise à jour.', 'success');
+    } catch (err) {
+      console.error("Erreur modification :", err);
+      Swal.fire('Erreur !', 'Impossible de modifier la commande.', 'error');
+    }
+  };
 
   return (
-    <div className="management-section">
-      <h2>Gestion des Commandes</h2>
-      
-      <div className="orders-grid">
-        {orders.map(order => (
-          <div key={order._id} className="order-card">
-            <div className="order-header">
-              <h3>Commande #{order._id.slice(-6)}</h3>
-              <span className={`status-badge status-${order.status}`}>
-                {order.status}
-              </span>
+    <div className="commandes-admin" style={{ maxWidth: "900px", margin: "40px auto" }}>
+      <h2>📋 Gestion des Commandes</h2>
+
+      {commandes.map((commande) => (
+        <div
+          key={commande._id}
+          style={{
+            background: "#111",
+            padding: "15px",
+            marginBottom: "12px",
+            borderRadius: "12px",
+            color: "#fff",
+          }}
+        >
+          {editingCommande === commande._id ? (
+            <div>
+              <input type="text" name="nom" value={formData.nom} onChange={handleChange} placeholder="Nom" />
+              <input type="text" name="prenom" value={formData.prenom} onChange={handleChange} placeholder="Prénom" />
+              <input type="text" name="telephone" value={formData.telephone} onChange={handleChange} placeholder="Téléphone" />
+              <input type="text" name="adresse" value={formData.adresse} onChange={handleChange} placeholder="Adresse" />
+              <button className="btn-save" onClick={saveEdit}>💾 Sauvegarder</button>
+              <button className="btn-cancel" onClick={() => setEditingCommande(null)}>❌ Annuler</button>
             </div>
-            
-            <div className="order-details">
-              <p><strong>Client:</strong> {order.user?.nom} {order.user?.prenom}</p>
-              <p><strong>Total:</strong> {order.total} €</p>
-              <p><strong>Date:</strong> {new Date(order.createdAt).toLocaleDateString()}</p>
-              
-              <div className="order-items">
-                <strong>Articles:</strong>
-                {order.items.map((item, index) => (
-                  <div key={index} className="order-item">
-                    {item.pizza?.nom} x {item.quantity}
-                  </div>
-                ))}
+          ) : (
+            <div>
+              <p>ID Commande : {commande._id}</p>
+              <p>Nom : {commande.nom}</p>
+              <p>Prénom : {commande.prenom}</p>
+              <p>Téléphone : {commande.telephone}</p>
+              <p>Adresse : {commande.adresse}</p>
+              <p>Total : {commande.total.toFixed(2)} dt</p>
+              <div>
+                <button className="btn-edit" onClick={() => startEdit(commande)}>✏ Modifier</button>
+                <button className="btn-delete" onClick={() => deleteCommande(commande._id)}>🗑 Supprimer</button>
               </div>
             </div>
-
-            <div className="order-actions">
-              <select 
-                value={order.status}
-                onChange={(e) => updateOrderStatus(order._id, e.target.value)}
-                className="status-select"
-              >
-                <option value="en attente">En attente</option>
-                <option value="confirmée">Confirmée</option>
-                <option value="en preparation">En préparation</option>
-                <option value="en livraison">En livraison</option>
-                <option value="livrée">Livrée</option>
-                <option value="annulée">Annulée</option>
-              </select>
-            </div>
-          </div>
-        ))}
-      </div>
+          )}
+        </div>
+      ))}
     </div>
   );
 }

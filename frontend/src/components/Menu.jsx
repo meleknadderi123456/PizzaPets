@@ -4,9 +4,11 @@ import "./Menu.css";
 import MenuCard from "./MenuCard";
 import { useNavigate } from "react-router-dom";
 
-export default function Menu({ customNavigate }) {
+export default function Menu() {
   const [cart, setCart] = useState([]);
   const [pizzas, setPizzas] = useState([]);
+  const [selectedTaille, setSelectedTaille] = useState("mini");
+  const [selectedIngredients, setSelectedIngredients] = useState([]);
   const navigate = useNavigate();
 
   // Charger pizzas depuis la base
@@ -22,7 +24,7 @@ export default function Menu({ customNavigate }) {
     loadPizzas();
   }, []);
 
-  // Ajouter au panier
+  // Gestion panier
   const addToCart = (item) => {
     const index = cart.findIndex(
       (cartItem) =>
@@ -57,30 +59,6 @@ export default function Menu({ customNavigate }) {
     setCart(updated);
   };
 
-  // Pizzas fixes
-  const specialities = [
-    {
-      img: "/picture/pizza-thon.webp",
-      title: "Pizza Thon",
-      desc: "Sauce tomate, mozzarella, thon et olives.",
-      sizes: [
-        { label: "Mini", price: 6 },
-        { label: "Moyenne", price: 9 },
-        { label: "Familiale", price: 12 },
-      ],
-    },
-    {
-      img: "/picture/pizza-margherita.jpeg",
-      title: "Pizza Margherita",
-      desc: "Mozzarella fondante, sauce tomate et basilic frais.",
-      sizes: [
-        { label: "Mini", price: 5 },
-        { label: "Moyenne", price: 8 },
-        { label: "Familiale", price: 10 },
-      ],
-    },
-  ];
-
   // Pizza personnalisée
   const taillePrix = { mini: 2.5, moyenne: 4, familiale: 6 };
   const ingredientsList = [
@@ -93,30 +71,24 @@ export default function Menu({ customNavigate }) {
     { name: "Jambon", price: 3 },
   ];
 
-  const [selectedTaille, setSelectedTaille] = useState("mini");
-  const [selectedIngredients, setSelectedIngredients] = useState([]);
-
   const toggleIngredient = (ing) => {
     if (selectedIngredients.some((i) => i.name === ing.name)) {
-      setSelectedIngredients(
-        selectedIngredients.filter((i) => i.name !== ing.name)
-      );
+      setSelectedIngredients(selectedIngredients.filter((i) => i.name !== ing.name));
     } else {
       setSelectedIngredients([...selectedIngredients, ing]);
     }
   };
 
   const totalIngredients = selectedIngredients.reduce((s, i) => s + i.price, 0);
-  const total = taillePrix[selectedTaille] + totalIngredients;
+  const totalCustom = taillePrix[selectedTaille] + totalIngredients;
 
-  // Boissons & Suppléments
+  // Boissons et suppléments
   const drinks = [
     { name: "Coca-Cola", price: 2 },
     { name: "Boga-cidre", price: 2 },
     { name: "Appla", price: 2 },
     { name: "Eau", price: 1 },
   ];
-
   const fries = [
     { name: "Frites", price: 3 },
     { name: "Sauce supplémentaire", price: 1 },
@@ -124,9 +96,25 @@ export default function Menu({ customNavigate }) {
 
   return (
     <section id="menu" className="speciality">
-      <h2 className="section-title">
-        Nos <span>Menu</span>
-      </h2>
+
+      {/* BOUTON RETOUR */}
+      <button
+        className="btn-back"
+        onClick={() => navigate(-1)}
+        style={{
+          marginBottom: "20px",
+          padding: "8px 12px",
+          fontSize: "16px",
+          cursor: "pointer",
+          borderRadius: "5px",
+          border: "1px solid #ccc",
+          backgroundColor: "#f0f0f0",
+        }}
+      >
+        ← Retour
+      </button>
+
+      <h2 className="section-title">Nos <span>Menu</span></h2>
 
       {/* PANIER */}
       <div className="cart-sidebar">
@@ -138,33 +126,30 @@ export default function Menu({ customNavigate }) {
             <ul>
               {cart.map((item, i) => (
                 <li key={i}>
-                  {item.name} {item.size ? `- ${item.size}` : ""} :{" "}
-                  {(item.price * item.quantity).toFixed(2)} dt
+                  {item.name} {item.size ? `- ${item.size}` : ""} : {(item.price * item.quantity).toFixed(2)} dt
                   <span style={{ margin: "0 10px" }}>x {item.quantity}</span>
                   <div className="cart-btns">
                     <button onClick={() => increaseQuantity(i)}>+</button>
                     <button onClick={() => decreaseQuantity(i)}>-</button>
-                    <button className="remove-btn" onClick={() => removeItem(i)}>
-                      Supprimer
-                    </button>
+                    <button className="remove-btn" onClick={() => removeItem(i)}>Supprimer</button>
                   </div>
                 </li>
               ))}
             </ul>
 
             {/* BOUTON PASSER LA COMMANDE */}
-          <button
-  className="order-now-btn"
-  onClick={() => navigate("/Pass_commande", { state: { cart } })}
->
-  Passer la commande
-</button>
+            <button
+              className="order-now-btn"
+              onClick={() => navigate("/Pass_commande", { state: { cart } })}
+            >
+              Passer la commande
+            </button>
           </>
         )}
       </div>
 
       {/* PIZZAS DE LA BASE DE DONNÉES */}
-      <h3 className="custom-title">🍕 Pizzas Spéciales </h3>
+      <h3 className="custom-title">🍕 Pizzas Spéciales</h3>
       <div className="card-container">
         {pizzas.map((p) => (
           <MenuCard
@@ -175,23 +160,6 @@ export default function Menu({ customNavigate }) {
             sizes={Object.entries(p.tailles).map(([label, price]) => ({ label, price }))}
             onAddToCart={(size) =>
               addToCart({ name: p.nom, size: size.label, price: size.price })
-            }
-          />
-        ))}
-      </div>
-
-      {/* PIZZAS FIXES */}
-      <h3 className="custom-title">🍕 Nos Pizzas Classiques</h3>
-      <div className="card-container">
-        {specialities.map((item, index) => (
-          <MenuCard
-            key={index}
-            img={item.img}
-            title={item.title}
-            desc={item.desc}
-            sizes={item.sizes}
-            onAddToCart={(size) =>
-              addToCart({ name: item.title, size: size.label, price: size.price })
             }
           />
         ))}
@@ -231,13 +199,7 @@ export default function Menu({ customNavigate }) {
         <img
           src="/picture/pizza-personnalisee.jpg"
           alt="Pizza Personnalisée"
-          style={{
-            width: "250px",
-            height: "150px",
-            objectFit: "cover",
-            borderRadius: "10px",
-            marginBottom: "15px",
-          }}
+          style={{ width: "250px", height: "150px", objectFit: "cover", borderRadius: "10px", marginBottom: "15px" }}
         />
 
         <h3>📏 Choisir une taille</h3>
@@ -270,14 +232,12 @@ export default function Menu({ customNavigate }) {
           ))}
         </div>
 
-        <h3 className="total-price">
-          💰 Prix total : <span>{total.toFixed(2)} dt</span>
-        </h3>
+        <h3 className="total-price">💰 Prix total : <span>{totalCustom.toFixed(2)} dt</span></h3>
 
         <button
           className="order-btn"
           onClick={() =>
-            addToCart({ name: "Pizza personnalisée", size: selectedTaille, price: total })
+            addToCart({ name: "Pizza personnalisée", size: selectedTaille, price: totalCustom })
           }
         >
           Ajouter au panier

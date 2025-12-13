@@ -1,0 +1,36 @@
+/* BackButton.css */
+
+/* Style général du bouton retour */
+.btn-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px; /* espace entre la flèche et le texte */
+  padding: 8px 16px;
+  font-size: 16px;
+  font-weight: 500;
+  color: #333;
+  background-color: #f0f0f0;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  text-decoration: none;
+}
+
+/* Effet au survol */
+.btn-back:hover {
+  background-color: #e0e0e0;
+  transform: translateY(-2px);
+}
+
+/* Effet au clic */
+.btn-back:active {
+  transform: translateY(0);
+  background-color: #d0d0d0;
+}
+
+/* Pour les utilisateurs qui utilisent le clavier */
+.btn-back:focus {
+  outline: 2px solid #888;
+  outline-offset: 2px;
+}
