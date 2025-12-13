@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import Swal from "sweetalert2"; // <-- import SweetAlert2
+import Swal from "sweetalert2";
 
 export default function CommandesAdmin() {
   const [commandes, setCommandes] = useState([]);
@@ -12,13 +12,18 @@ export default function CommandesAdmin() {
     adresse: "",
   });
 
+  const [searchId, setSearchId] = useState(""); // barre de recherche
+  const [error, setError] = useState(""); // message si commande introuvable
+
   // ⚡ Charger toutes les commandes
   const loadCommandes = async () => {
     try {
       const res = await axios.get("http://localhost:5000/api/commandes");
       setCommandes(res.data);
+      setError("");
     } catch (err) {
       console.error("Erreur chargement commandes :", err);
+      setError("Impossible de charger les commandes");
     }
   };
 
@@ -26,7 +31,21 @@ export default function CommandesAdmin() {
     loadCommandes();
   }, []);
 
-  // ⚡ Supprimer une commande avec SweetAlert2
+  // ⚡ Rechercher une commande par ID
+  const searchCommande = async () => {
+    if (!searchId) return loadCommandes();
+    try {
+      const res = await axios.get(`http://localhost:5000/api/commandes/${searchId}`);
+      setCommandes([res.data]);
+      setError("");
+    } catch (err) {
+      console.error("Erreur recherche :", err);
+      setCommandes([]);
+      setError("Commande introuvable !");
+    }
+  };
+
+  // ⚡ Supprimer une commande
   const deleteCommande = async (id) => {
     const result = await Swal.fire({
       title: 'Êtes-vous sûr ?',
@@ -43,18 +62,10 @@ export default function CommandesAdmin() {
       try {
         await axios.delete(`http://localhost:5000/api/commandes/${id}`);
         setCommandes(commandes.filter((c) => c._id !== id));
-        Swal.fire(
-          'Supprimé !',
-          'La commande a été supprimée.',
-          'success'
-        );
+        Swal.fire('Supprimé !', 'La commande a été supprimée.', 'success');
       } catch (err) {
         console.error("Erreur suppression :", err);
-        Swal.fire(
-          'Erreur !',
-          'Impossible de supprimer la commande.',
-          'error'
-        );
+        Swal.fire('Erreur !', 'Impossible de supprimer la commande.', 'error');
       }
     }
   };
@@ -90,6 +101,41 @@ export default function CommandesAdmin() {
     <div className="commandes-admin" style={{ maxWidth: "900px", margin: "40px auto" }}>
       <h2>📋 Gestion des Commandes</h2>
 
+      {/* Barre de recherche */}
+      <div style={{ marginBottom: "20px", display: "flex", maxWidth: "400px" }}>
+        <input
+          type="text"
+          placeholder="Rechercher une commande par ID"
+          value={searchId}
+          onChange={(e) => setSearchId(e.target.value)}
+          style={{
+            flex: 1,
+            padding: "10px 15px",
+            border: "2px solid #ff0080ff",
+            borderRadius: "8px 0 0 8px",
+            outline: "none",
+            fontSize: "14px",
+          }}
+        />
+        <button
+          onClick={searchCommande}
+          style={{
+            padding: "10px 20px",
+            backgroundColor: "#ff0080ff",
+            color: "#fff",
+            border: "2px solid #ff0080ff",
+            borderLeft: "none",
+            borderRadius: "0 8px 8px 0",
+            cursor: "pointer",
+            fontWeight: "bold",
+          }}
+        >
+          🔍 Rechercher
+        </button>
+      </div>
+      {error && <p style={{ color: "red", marginBottom: "15px" }}>{error}</p>}
+
+      {/* Liste des commandes */}
       {commandes.map((commande) => (
         <div
           key={commande._id}
