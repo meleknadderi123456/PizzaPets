@@ -5,7 +5,7 @@ const Commande = require("../models/Commande");
 // ➤ Obtenir toutes les commandes
 router.get("/", async (req, res) => {
   try {
-    const commandes = await Commande.find(); // récupère toutes les commandes
+    const commandes = await Commande.find().sort({ createdAt: -1 });
     res.json(commandes);
   } catch (err) {
     console.error("Erreur backend:", err);
@@ -37,14 +37,13 @@ router.post("/", async (req, res) => {
       message: "Commande enregistrée avec succès",
       commandeId: saved._id
     });
-
   } catch (err) {
     console.error("Erreur backend:", err);
     res.status(500).json({ message: "Erreur serveur" });
   }
 });
 
-// ➤ Obtenir une commande par ID (pour Reçu)
+// ➤ Obtenir une commande par ID
 router.get("/:id", async (req, res) => {
   try {
     const commande = await Commande.findById(req.params.id);
@@ -59,15 +58,13 @@ router.get("/:id", async (req, res) => {
   }
 });
 
-// ➤ Modifier une commande par ID
+// ➤ Modifier une commande
 router.put("/:id", async (req, res) => {
   try {
-    const { nom, prenom, telephone, adresse } = req.body;
-
     const updatedCommande = await Commande.findByIdAndUpdate(
       req.params.id,
-      { nom, prenom, telephone, adresse },
-      { new: true } // retourne la commande mise à jour
+      req.body,
+      { new: true }
     );
 
     if (!updatedCommande) {
@@ -84,7 +81,7 @@ router.put("/:id", async (req, res) => {
   }
 });
 
-// ➤ Supprimer une commande par ID
+// ➤ Supprimer une commande
 router.delete("/:id", async (req, res) => {
   try {
     const deletedCommande = await Commande.findByIdAndDelete(req.params.id);
