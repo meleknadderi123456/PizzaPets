@@ -65,7 +65,15 @@ export default function RecuCommande() {
           <p>Nom : {commande.nom}</p>
           <p>Prénom : {commande.prenom}</p>
           <p>Téléphone : {commande.telephone}</p>
-          <p>Adresse : {commande.adresse}</p>
+           <p>
+            
+              {commande.modeLivraison === "livraison"
+                ? "Livraison à domicile"
+                : "À emporter"}
+            
+          </p>
+          {commande.modeLivraison === "livraison" && (
+            <p>Adresse : {commande.adresse}</p>)}
         </div>
 
         <h2>🛒 Détails du Panier</h2>

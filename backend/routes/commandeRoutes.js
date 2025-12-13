@@ -16,17 +16,42 @@ router.get("/", async (req, res) => {
 // ➤ Créer une commande
 router.post("/", async (req, res) => {
   try {
-    const { nom, prenom, telephone, adresse, panier, total } = req.body;
+    const {
+      nom,
+      prenom,
+      telephone,
+      adresse,
+      modeLivraison,
+      panier,
+      total
+    } = req.body;
 
-    if (!nom || !prenom || !telephone || !adresse || !panier || panier.length === 0) {
+    // Validation
+    if (
+      !nom ||
+      !prenom ||
+      !telephone ||
+      !modeLivraison ||
+      !panier ||
+      panier.length === 0 ||
+      total === undefined
+    ) {
       return res.status(400).json({ message: "Données de commande invalides" });
+    }
+
+    // Adresse obligatoire seulement si livraison
+    if (modeLivraison === "livraison" && !adresse) {
+      return res.status(400).json({
+        message: "Adresse obligatoire pour la livraison"
+      });
     }
 
     const commande = new Commande({
       nom,
       prenom,
       telephone,
-      adresse,
+      adresse: modeLivraison === "livraison" ? adresse : "",
+      modeLivraison,
       panier,
       total
     });
@@ -42,6 +67,7 @@ router.post("/", async (req, res) => {
     res.status(500).json({ message: "Erreur serveur" });
   }
 });
+
 
 // ➤ Obtenir une commande par ID
 router.get("/:id", async (req, res) => {

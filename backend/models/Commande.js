@@ -12,7 +12,17 @@ const CommandeSchema = new mongoose.Schema({
   nom: { type: String, required: true },
   prenom: { type: String, required: true },
   telephone: { type: String, required: true },
-  adresse: { type: String, required: true },
+
+  // Adresse seulement si livraison
+  adresse: { type: String, default: "" },
+
+  // Mode de livraison
+  modeLivraison: {
+    type: String,
+    enum: ["livraison", "emporter"],
+    required: true,
+    default: "livraison",
+  },
 
   // Panier complet
   panier: [PanierItemSchema],
@@ -21,7 +31,7 @@ const CommandeSchema = new mongoose.Schema({
   total: { type: Number, required: true },
 
   // Date commande
-  createdAt: { type: Date, default: Date.now }
+  createdAt: { type: Date, default: Date.now },
 });
 
 module.exports = mongoose.model("Commande", CommandeSchema);

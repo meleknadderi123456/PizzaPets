@@ -4,33 +4,42 @@ import axios from "axios";
 import "./PassCommande.css";
 import "./BoutonRetour.css";
 
-
 export default function Pass_commande() {
   const location = useLocation();
   const navigate = useNavigate();
 
   const cart = location.state?.cart || [];
-  const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const total = cart.reduce(
+    (sum, item) => sum + item.price * item.quantity,
+    0
+  );
 
   const [formData, setFormData] = useState({
     nom: "",
     prenom: "",
     telephone: "",
     adresse: "",
+    modeLivraison: "livraison", // par défaut
   });
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setFormData({ ...formData, [name]: value });
   };
 
   const goBack = () => {
-    navigate(-1); // Retour à la page précédente
+    navigate(-1);
   };
 
   const validerCommande = async () => {
-    // Validation côté frontend
-    if (!formData.nom || !formData.prenom || !formData.telephone || !formData.adresse) {
-      alert("Veuillez remplir tous les champs.");
+    // Validation
+    if (
+      !formData.nom ||
+      !formData.prenom ||
+      !formData.telephone ||
+      (formData.modeLivraison === "livraison" && !formData.adresse)
+    ) {
+      alert("Veuillez remplir tous les champs obligatoires.");
       return;
     }
 
@@ -47,8 +56,6 @@ export default function Pass_commande() {
       });
 
       const id = res.data.commandeId;
-
-      // Aller vers le reçu
       navigate(`/recu/${id}`);
     } catch (err) {
       console.error("Erreur validation:", err);
@@ -65,7 +72,7 @@ export default function Pass_commande() {
 
       <h2>📝 Finaliser la commande</h2>
 
-      {/* --- Formulaire client --- */}
+      {/* Formulaire client */}
       <div className="form-client">
         <h3>Informations Client</h3>
 
@@ -75,7 +82,6 @@ export default function Pass_commande() {
           placeholder="Nom"
           value={formData.nom}
           onChange={handleChange}
-          required
         />
 
         <input
@@ -84,7 +90,6 @@ export default function Pass_commande() {
           placeholder="Prénom"
           value={formData.prenom}
           onChange={handleChange}
-          required
         />
 
         <input
@@ -93,28 +98,58 @@ export default function Pass_commande() {
           placeholder="Téléphone"
           value={formData.telephone}
           onChange={handleChange}
-          required
         />
 
-        <input
-          type="text"
-          name="adresse"
-          placeholder="Adresse"
-          value={formData.adresse}
-          onChange={handleChange}
-          required
-        />
+        {/* Adresse seulement si livraison */}
+        {formData.modeLivraison === "livraison" && (
+          <input
+            type="text"
+            name="adresse"
+            placeholder="Adresse"
+            value={formData.adresse}
+            onChange={handleChange}
+          />
+        )}
       </div>
 
-      {/* --- Résumé panier --- */}
+      {/* Mode de livraison */}
+      <div className="mode-livraison">
+        <h3>🚚 Mode de livraison</h3>
+
+        <label>
+          <input
+            type="radio"
+            name="modeLivraison"
+            value="livraison"
+            checked={formData.modeLivraison === "livraison"}
+            onChange={handleChange}
+          />
+          Livraison à domicile
+        </label>
+
+        <label>
+          <input
+            type="radio"
+            name="modeLivraison"
+            value="emporter"
+            checked={formData.modeLivraison === "emporter"}
+            onChange={handleChange}
+          />
+          À emporter
+        </label>
+      </div>
+
+      {/* Résumé panier */}
       <div className="resume-panier">
         <h3>🛒 Votre Panier</h3>
+
         {cart.length === 0 && <p>Votre panier est vide.</p>}
 
         {cart.map((item, i) => (
           <div key={i} className="resume-item">
             <p>
-              {item.name} {item.size ? `(${item.size})` : ""} — {item.price} dt × {item.quantity}
+              {item.name} {item.size ? `(${item.size})` : ""} —{" "}
+              {item.price} dt × {item.quantity}
             </p>
           </div>
         ))}
