@@ -86,6 +86,24 @@ export default function CommandesAdmin() {
   };
 
   const saveEdit = async () => {
+    // ================= CONTROLE DE SAISIE =================
+    const nameRegex = /^[A-Za-zÀ-ÖØ-öø-ÿ\s]{2,}$/; // lettres et espaces
+    const phoneRegex = /^[0-9]{8}$/; // exemple pour numéro tunisien à 8 chiffres
+
+    if (!nameRegex.test(formData.nom.trim())) {
+      return Swal.fire('Erreur', 'Le nom doit contenir au moins 2 lettres et aucun chiffre ni symbole', 'error');
+    }
+    if (!nameRegex.test(formData.prenom.trim())) {
+      return Swal.fire('Erreur', 'Le prénom doit contenir au moins 2 lettres et aucun chiffre ni symbole', 'error');
+    }
+    if (!phoneRegex.test(formData.telephone.trim())) {
+      return Swal.fire('Erreur', 'Le numéro de téléphone doit contenir exactement 8 chiffres', 'error');
+    }
+    if (!formData.adresse.trim()) {
+      return Swal.fire('Erreur', "L'adresse ne peut pas être vide", 'error');
+    }
+    // =====================================================
+
     try {
       await axios.put(`http://localhost:5000/api/commandes/${editingCommande}`, formData);
       setEditingCommande(null);

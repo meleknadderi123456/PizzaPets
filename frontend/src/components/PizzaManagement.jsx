@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import Swal from 'sweetalert2'; // <-- import SweetAlert2
+import Swal from 'sweetalert2';
 
 export default function PizzaManagement() {
   const [pizzas, setPizzas] = useState([]);
@@ -37,9 +37,52 @@ export default function PizzaManagement() {
     setShowForm(false);
   };
 
+  /* ================= CONTROLE DE SAISIE ================= */
+  const validateForm = () => {
+    // Nom : au moins 3 lettres uniquement, pas de chiffres ou symboles
+    const nomRegex = /^[A-Za-zÀ-ÖØ-öø-ÿ\s]{3,}$/;
+    if (!formData.nom || !nomRegex.test(formData.nom.trim())) {
+      Swal.fire('Erreur', 'Le nom de la pizza doit contenir au moins 3 lettres et aucun chiffre ni symbole', 'error');
+      return false;
+    }
+
+    // Tailles et prix
+    for (let taille of taillesDisponibles) {
+      const price = formData.tailles[taille];
+      if (!price || price <= 0) {
+        Swal.fire('Erreur', `Prix invalide pour la taille ${taille}`, 'error');
+        return false;
+      }
+    }
+
+    // Logique des prix
+    const { Mini, Moyenne, Familiale } = formData.tailles;
+    if (!(Mini < Moyenne && Moyenne < Familiale)) {
+      Swal.fire('Erreur', 'Les prix doivent respecter : Mini < Moyenne < Familiale', 'error');
+      return false;
+    }
+
+    // Ingrédients
+    if (!formData.ingredients.length || formData.ingredients.some(i => i.trim() === '')) {
+      Swal.fire('Erreur', 'Veuillez saisir au moins un ingrédient valide', 'error');
+      return false;
+    }
+
+    // Image URL (facultatif)
+    if (formData.image && !/^https?:\/\//.test(formData.image)) {
+      Swal.fire('Erreur', 'URL de l\'image invalide', 'error');
+      return false;
+    }
+
+    return true;
+  };
+
   // Ajouter / Modifier
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (!validateForm()) return;
+
     const token = localStorage.getItem("token");
 
     const dataToSend = {
@@ -122,21 +165,31 @@ export default function PizzaManagement() {
 
       {showForm && (
         <div className="modal-overlay">
-          <div className="modal-content" >
+          <div className="modal-content">
             <h3>{editId ? "Modifier une pizza" : "Ajouter une pizza"}</h3>
-            <form onSubmit={handleSubmit} >
-              <input type="text" placeholder="Nom de la pizza" value={formData.nom} onChange={(e) => setFormData({...formData, nom:e.target.value})} required />
+            <form onSubmit={handleSubmit}>
+              <input type="text" placeholder="Nom de la pizza" value={formData.nom}
+                onChange={(e) => setFormData({...formData, nom:e.target.value})} />
+
               <div>
                 <strong>Tailles et prix :</strong>
                 {taillesDisponibles.map(taille => (
                   <div key={taille}>
                     <label>{taille} :</label>
-                    <input type="number" placeholder={`Prix ${taille}`} value={formData.tailles[taille]||""} onChange={(e)=>handleTailleChange(taille,e.target.value)} required />
+                    <input type="number" placeholder={`Prix ${taille}`}
+                      value={formData.tailles[taille]||""}
+                      onChange={(e)=>handleTailleChange(taille,e.target.value)} />
                   </div>
                 ))}
               </div>
-              <input type="text" placeholder="URL image" value={formData.image} onChange={(e)=>setFormData({...formData,image:e.target.value})} />
-              <input type="text" placeholder="Ingrédients séparés par virgules" value={formData.ingredients.join(", ")} onChange={(e)=>setFormData({...formData, ingredients:e.target.value.split(",").map(i=>i.trim())})} required />
+
+              <input type="text" placeholder="URL image" value={formData.image}
+                onChange={(e)=>setFormData({...formData,image:e.target.value})} />
+
+              <input type="text" placeholder="Ingrédients séparés par virgules"
+                value={formData.ingredients.join(", ")}
+                onChange={(e)=>setFormData({...formData, ingredients:e.target.value.split(",").map(i=>i.trim())})} />
+
               <div className="form-actions">
                 <button className="btn-primary" type="submit">{editId ? "Modifier" : "Ajouter"}</button>
                 <button className="btn-secondary" type="button" onClick={resetForm}>Annuler</button>
@@ -147,12 +200,14 @@ export default function PizzaManagement() {
       )}
 
       <div className="pizzas-grid">
-        {pizzas.map(pizza=>(
+        {pizzas.map(pizza => (
           <div key={pizza._id} className="pizza-card">
             <img src={pizza.image} alt={pizza.nom} />
             <div className="pizza-info">
               <h3>{pizza.nom}</h3>
-              {Object.keys(pizza.tailles||{}).map(t=>(<div key={t}>{t} : {pizza.tailles[t]} DT</div>))}
+              {Object.keys(pizza.tailles||{}).map(t => (
+                <div key={t}>{t} : {pizza.tailles[t]} DT</div>
+              ))}
               <div><strong>Ingrédients :</strong> {pizza.ingredients.join(", ")}</div>
               <div className="pizza-actions">
                 <button className="btn-edit" onClick={()=>editPizza(pizza)}>Modifier</button>
