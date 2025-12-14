@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
+import Swal from "sweetalert2";
 import "./PassCommande.css";
 import "./BoutonRetour.css";
 
@@ -19,7 +20,7 @@ export default function Pass_commande() {
     prenom: "",
     telephone: "",
     adresse: "",
-    modeLivraison: "livraison", // par défaut
+    modeLivraison: "livraison",
   });
 
   const handleChange = (e) => {
@@ -32,19 +33,28 @@ export default function Pass_commande() {
   };
 
   const validerCommande = async () => {
-    // Validation
+    // ✅ Validation champs
     if (
       !formData.nom ||
       !formData.prenom ||
       !formData.telephone ||
       (formData.modeLivraison === "livraison" && !formData.adresse)
     ) {
-      alert("Veuillez remplir tous les champs obligatoires.");
+      Swal.fire({
+        icon: "warning",
+        title: "Champs obligatoires",
+        text: "Veuillez remplir tous les champs obligatoires.",
+      });
       return;
     }
 
+    // ✅ Panier vide
     if (cart.length === 0) {
-      alert("Votre panier est vide.");
+      Swal.fire({
+        icon: "error",
+        title: "Panier vide",
+        text: "Votre panier est vide.",
+      });
       return;
     }
 
@@ -55,11 +65,26 @@ export default function Pass_commande() {
         total,
       });
 
+      Swal.fire({
+        icon: "success",
+        title: "Commande validée",
+        text: "Votre commande a été envoyée avec succès 🎉",
+        timer: 2000,
+        showConfirmButton: false,
+      });
+
       const id = res.data.commandeId;
-      navigate(`/recu/${id}`);
+      setTimeout(() => {
+        navigate(`/recu/${id}`);
+      }, 2000);
     } catch (err) {
       console.error("Erreur validation:", err);
-      alert("Erreur lors de l'envoi de la commande");
+
+      Swal.fire({
+        icon: "error",
+        title: "Erreur",
+        text: "Erreur lors de l'envoi de la commande.",
+      });
     }
   };
 
@@ -100,7 +125,6 @@ export default function Pass_commande() {
           onChange={handleChange}
         />
 
-        {/* Adresse seulement si livraison */}
         {formData.modeLivraison === "livraison" && (
           <input
             type="text"
@@ -112,7 +136,7 @@ export default function Pass_commande() {
         )}
       </div>
 
-      {/* Mode de livraison */}
+      {/* Mode livraison */}
       <div className="mode-livraison">
         <h3>🚚 Mode de livraison</h3>
 

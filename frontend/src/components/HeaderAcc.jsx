@@ -14,7 +14,7 @@ export default function HeaderAcc({ scrollToSection }) {
         <button onClick={() => scrollToSection("accueil")}>Accueil</button>
         <button onClick={() => scrollToSection("specialite")}>Spécialités</button>
       
-        <button onClick={() => navigate("/menu")}>Menu</button>
+        <button onClick={() => navigate("/menu-accueil")}>Menu</button>
         
       </nav>
 

@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import Menu from "./components/Menu";
+import MenuAccueil from "./components/MenuAccueil"
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Profile from "./pages/Profile";
@@ -32,6 +33,8 @@ function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/menu" element={<Menu />} />
+        <Route path="/menu-accueil" element={<MenuAccueil />} />
+
         <Route path="/Pass_commande" element={<PassCommande />} />
 
         {/* Changement de mot de passe */}
