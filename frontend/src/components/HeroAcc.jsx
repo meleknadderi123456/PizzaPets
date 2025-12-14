@@ -10,9 +10,9 @@ export default function HeroAcc() {
         </h1>
         <p>
           Découvrez nos pizzas préparées avec amour et des ingrédients de qualité.
-          Goûtez à la différence PizzaPets !
+          Goûtez à la différence PizzaPets ! <br />
+          <strong>🍕 Livraison gratuite à domicile !</strong>
         </p>
-      
       </div>
 
       <div className="hero-image">

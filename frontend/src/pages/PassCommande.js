@@ -23,6 +23,10 @@ export default function Pass_commande() {
     modeLivraison: "livraison",
   });
 
+  // ✅ AJOUT : fonctions de validation
+  const isOnlyLetters = (text) => /^[A-Za-zÀ-ÿ\s]+$/.test(text);
+  const isValidPhone = (phone) => /^[0-9]{8}$/.test(phone);
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
@@ -33,7 +37,7 @@ export default function Pass_commande() {
   };
 
   const validerCommande = async () => {
-    // ✅ Validation champs
+    // ✅ Champs obligatoires
     if (
       !formData.nom ||
       !formData.prenom ||
@@ -44,6 +48,26 @@ export default function Pass_commande() {
         icon: "warning",
         title: "Champs obligatoires",
         text: "Veuillez remplir tous les champs obligatoires.",
+      });
+      return;
+    }
+
+    // ✅ Nom / Prénom lettres seulement
+    if (!isOnlyLetters(formData.nom) || !isOnlyLetters(formData.prenom)) {
+      Swal.fire({
+        icon: "error",
+        title: "Erreur de saisie",
+        text: "Le nom et le prénom doivent contenir uniquement des lettres.",
+      });
+      return;
+    }
+
+    // ✅ Téléphone 8 chiffres
+    if (!isValidPhone(formData.telephone)) {
+      Swal.fire({
+        icon: "error",
+        title: "Téléphone invalide",
+        text: "Le numéro de téléphone doit contenir 8 chiffres.",
       });
       return;
     }
@@ -79,7 +103,6 @@ export default function Pass_commande() {
       }, 2000);
     } catch (err) {
       console.error("Erreur validation:", err);
-
       Swal.fire({
         icon: "error",
         title: "Erreur",
@@ -90,14 +113,12 @@ export default function Pass_commande() {
 
   return (
     <div className="pass-commande">
-      {/* Bouton retour */}
       <button className="btn-back" onClick={goBack}>
         ← Retour
       </button>
 
       <h2>📝 Finaliser la commande</h2>
 
-      {/* Formulaire client */}
       <div className="form-client">
         <h3>Informations Client</h3>
 
@@ -136,7 +157,6 @@ export default function Pass_commande() {
         )}
       </div>
 
-      {/* Mode livraison */}
       <div className="mode-livraison">
         <h3>🚚 Mode de livraison</h3>
 
@@ -163,7 +183,6 @@ export default function Pass_commande() {
         </label>
       </div>
 
-      {/* Résumé panier */}
       <div className="resume-panier">
         <h3>🛒 Votre Panier</h3>
 

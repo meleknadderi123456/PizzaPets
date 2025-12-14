@@ -51,14 +51,17 @@ function Profile() {
     navigate("/");
   };
 
-  // Aller au menu
+  // Actions pour les nouveaux boutons
   const handleOrder = () => {
-    navigate("/menu");
+    navigate("/menu"); // redirection vers la page du menu / panier
   };
 
-  // Aller à la page Réclamation
   const handleClaim = () => {
-    navigate("/reclamation");
+    Swal.fire({
+      icon: "info",
+      title: "Réclamation",
+      text: "Votre réclamation sera traitée rapidement !",
+    });
   };
 
   // Correspondance champs <-> base MongoDB Users
@@ -85,7 +88,7 @@ function Profile() {
             <button
               onClick={() => setEditing(false)}
               className="login-button"
-              style={{
+              style={{ 
                 background: "linear-gradient(135deg, #6c757d, #5a6268)",
                 marginTop: "1rem"
               }}
@@ -124,6 +127,7 @@ function Profile() {
                 🔓 Se déconnecter
               </button>
 
+              {/* Nouveaux boutons */}
               <button
                 onClick={handleOrder}
                 className="login-button"
