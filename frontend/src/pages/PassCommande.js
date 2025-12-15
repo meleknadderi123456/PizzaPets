@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
+import Swal from "sweetalert2"; // ✅ AJOUT
 import "./PassCommande.css";
 import "./BoutonRetour.css";
 
@@ -32,7 +33,6 @@ export default function Pass_commande() {
   };
 
   const validerCommande = async () => {
-    // Validation
     if (
       !formData.nom ||
       !formData.prenom ||
@@ -63,16 +63,38 @@ export default function Pass_commande() {
     }
   };
 
+  /* ========= AJOUT : Annuler avec SweetAlert2 ========= */
+  const annulerCommande = () => {
+    Swal.fire({
+      title: "Annuler la commande ?",
+      text: "Votre commande sera annulée.",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#dc3545",
+      cancelButtonColor: "#6c757d",
+      confirmButtonText: "Oui, annuler",
+      cancelButtonText: "Non",
+    }).then((result) => {
+      if (result.isConfirmed) {
+        Swal.fire(
+          "Annulée",
+          "Votre commande a été annulée.",
+          "success"
+        );
+        navigate("/", { replace: true });
+      }
+    });
+  };
+  /* ================================================ */
+
   return (
     <div className="pass-commande">
-      {/* Bouton retour */}
       <button className="btn-back" onClick={goBack}>
         ← Retour
       </button>
 
       <h2>📝 Finaliser la commande</h2>
 
-      {/* Formulaire client */}
       <div className="form-client">
         <h3>Informations Client</h3>
 
@@ -100,7 +122,6 @@ export default function Pass_commande() {
           onChange={handleChange}
         />
 
-        {/* Adresse seulement si livraison */}
         {formData.modeLivraison === "livraison" && (
           <input
             type="text"
@@ -112,7 +133,6 @@ export default function Pass_commande() {
         )}
       </div>
 
-      {/* Mode de livraison */}
       <div className="mode-livraison">
         <h3>🚚 Mode de livraison</h3>
 
@@ -139,7 +159,6 @@ export default function Pass_commande() {
         </label>
       </div>
 
-      {/* Résumé panier */}
       <div className="resume-panier">
         <h3>🛒 Votre Panier</h3>
 
@@ -159,6 +178,10 @@ export default function Pass_commande() {
 
       <button className="btn-valider" onClick={validerCommande}>
         ✔ Valider la commande
+      </button>
+
+      <button className="btn-annuler" onClick={annulerCommande}>
+        ✖ Annuler la commande
       </button>
     </div>
   );
