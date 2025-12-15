@@ -56,12 +56,8 @@ function Profile() {
     navigate("/menu"); // redirection vers la page du menu / panier
   };
 
-  const handleClaim = () => {
-    Swal.fire({
-      icon: "info",
-      title: "Réclamation",
-      text: "Votre réclamation sera traitée rapidement !",
-    });
+   const handleClaim = () => {
+    navigate("/reclamation");
   };
 
   // Correspondance champs <-> base MongoDB Users

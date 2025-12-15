@@ -129,7 +129,7 @@ export default function CommandesAdmin() {
           style={{
             flex: 1,
             padding: "10px 15px",
-            border: "2px solid #ff0080ff",
+            border: "2px solid #e35c0eff",
             borderRadius: "8px 0 0 8px",
             outline: "none",
             fontSize: "14px",
@@ -139,9 +139,9 @@ export default function CommandesAdmin() {
           onClick={searchCommande}
           style={{
             padding: "10px 20px",
-            backgroundColor: "#ff0080ff",
+            backgroundColor: "#e35c0eff",
             color: "#fff",
-            border: "2px solid #ff0080ff",
+            border: "2px solid #e35c0eff",
             borderLeft: "none",
             borderRadius: "0 8px 8px 0",
             cursor: "pointer",

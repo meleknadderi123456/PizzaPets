@@ -1,73 +1,69 @@
-import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import React, { useState, useEffect } from "react";
+import axios from "axios";
+
 
 export default function ComplaintManagement() {
-  const [complaints, setComplaints] = useState([]);
+  const [reclamations, setReclamations] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    fetchComplaints();
+    fetchReclamations();
   }, []);
 
-  const fetchComplaints = async () => {
+  const fetchReclamations = async () => {
     try {
-      const token = localStorage.getItem('token');
-      const res = await axios.get('http://localhost:5000/api/admin/complaints', {
-        headers: { Authorization: `Bearer ${token}` }
+      const token = localStorage.getItem("token");
+
+      const res = await axios.get("http://localhost:5000/api/reclamations", {
+        headers: { Authorization: `Bearer ${token}` },
       });
-      setComplaints(res.data);
-    } catch (error) {
-      console.error('Erreur:', error);
+
+      setReclamations(res.data);
+      setLoading(false);
+    } catch (err) {
+      console.error(err);
+      setError("Impossible de charger les réclamations");
+      setLoading(false);
     }
   };
 
-  const markAsResolved = async (complaintId) => {
-    try {
-      const token = localStorage.getItem('token');
-      await axios.put(
-        `http://localhost:5000/api/admin/complaints/${complaintId}`,
-        { status: 'résolue' },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      fetchComplaints();
-      alert('Réclamation marquée comme résolue !');
-    } catch (error) {
-      console.error('Erreur:', error);
-    }
-  };
+ 
+
+  if (loading) return <p>Chargement...</p>;
+  if (error) return <p className="error">{error}</p>;
 
   return (
-    <div className="management-section">
-      <h2>Gestion des Réclamations</h2>
-      
-      <div className="complaints-list">
-        {complaints.map(complaint => (
-          <div key={complaint._id} className={`complaint-card ${complaint.status}`}>
-            <div className="complaint-header">
-              <h3>Réclamation de {complaint.user?.nom} {complaint.user?.prenom}</h3>
-              <span className={`status-badge ${complaint.status}`}>
-                {complaint.status}
-              </span>
-            </div>
-            
-            <div className="complaint-content">
-              <p><strong>Sujet:</strong> {complaint.sujet}</p>
-              <p><strong>Message:</strong> {complaint.message}</p>
-              <p><strong>Date:</strong> {new Date(complaint.createdAt).toLocaleString()}</p>
-            </div>
+    <div className="reclamations-container">
+      <h2>📩 Gestion des Réclamations</h2>
 
-            {complaint.status === 'en attente' && (
-              <div className="complaint-actions">
-                <button 
-                  onClick={() => markAsResolved(complaint._id)}
-                  className="btn-primary"
-                >
-                  Marquer comme résolue
-                </button>
+      {reclamations.length === 0 ? (
+        <p>Aucune réclamation</p>
+      ) : (
+        <div className="complaints-list">
+          {reclamations.map((rec) => (
+            <div key={rec._id} className={`complaint-card ${rec.status}`}>
+              <div className="complaint-header">
+                <h3>
+                  Réclamation de {rec.user?.nom} {rec.user?.prenom}
+                </h3>
+                
               </div>
-            )}
-          </div>
-        ))}
-      </div>
+
+              <div className="complaint-content">
+                <p><strong>Message:</strong> {rec.comment}</p>
+                <p><strong>Date:</strong> {new Date(rec.date).toLocaleString()}</p>
+              </div>
+
+              {rec.status !== "résolue" && (
+                <div className="complaint-actions">
+                
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
