@@ -110,7 +110,28 @@ export default function Pass_commande() {
       });
     }
   };
-
+   /* ========= AJOUT : Annuler avec SweetAlert2 ========= */
+  const annulerCommande = () => {
+    Swal.fire({
+      title: "Annuler la commande ?",
+      text: "Votre commande sera annulée.",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#dc3545",
+      cancelButtonColor: "#6c757d",
+      confirmButtonText: "Oui, annuler",
+      cancelButtonText: "Non",
+    }).then((result) => {
+      if (result.isConfirmed) {
+        Swal.fire(
+          "Annulée",
+          "Votre commande a été annulée.",
+          "success"
+        );
+        navigate("/", { replace: true });
+      }
+    });
+  };
   return (
     <div className="pass-commande">
       <button className="btn-back" onClick={goBack}>
@@ -202,6 +223,9 @@ export default function Pass_commande() {
 
       <button className="btn-valider" onClick={validerCommande}>
         ✔ Valider la commande
+      </button>
+        <button className="btn-annuler" onClick={annulerCommande}>
+        ✖ Annuler la commande
       </button>
     </div>
   );
